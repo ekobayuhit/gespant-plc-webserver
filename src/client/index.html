@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile first -->
+	<title>Gespant PLC Webserver</title>
+	<link rel="icon" type="image/x-icon" href="/public/img/Gespant_2.png">
+
+	<script src="public/lib/jquery/1.11.3/jquery.min.js"></script>
+	<script type="text/javascript" src="client.js"></script>
+	<!-- <script src="public/lib/jquery/jquery.min.js"></script> -->
+	<!-- <script src="public/lib/jquery/jquery-migrate.min.js"></script>-->
+	<script src="public/lib/bootstrap/js/bootstrap.min.js"></script>
+	<script src="public/lib/easing/easing.min.js"></script>
+	<script src="public/lib/magnific-popup/magnific-popup.min.js"></script>
+	<script src="public/lib/superfish/hoverIntent.js"></script>
+	<script src="public/lib/superfish/superfish.min.js"></script>
+	<script src="public/lib/wow/wow.min.js"></script>
+	<script src="public/js/folksplc.js"></script>
+
+	<link rel="stylesheet" href="/public/css/styles.css">
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+	<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+
+	
+</head>
+
+<body>
+	<div class="container">
+		<div class="sidebar-container">
+			<header>
+				<img src="/public/img/gespant_withoutlogo.png" alt="Logo">
+			</header>
+
+			<nav class="sidebar" style="height:auto;">
+				<ul>
+					<li><a href="/index.html"><i class="fa-solid fa-house"></i> <span>Home</span></a></li>
+					<li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime Manager</span></a>
+					</li>
+					<li><a href="/public/js/Network.html"><i class="fa-solid fa-cogs"></i> <span>Network
+								Configuration</span></a></li>
+				</ul>
+			</nav>
+		</div>
+		<div id="content" style="margin-left: 220px;   margin-top: 30px">
+
+			<div class="card-container">
+
+				<div class="card" id="System" style="margin-top: 2%">
+
+					<div class="card-header" style="padding-top: 15px;">
+						<h2>System Info</h2>
+					</div>
+					<div class="card-body" style="padding: 0px;">
+						<div class="col">
+							<div class="row">
+								<div class="col-sm-4">
+									<div>Device Type : <b><a id="device_type"> - </a></b></div>
+								</div>
+								<div class="col-sm-4">
+									<div>Device SN : <b><a id="device_sn"> - </a></b></div>
+								</div>
+								<div class="col-sm-4">
+									<div>Uptime : <b><a id="system_uptime"> - </a></b></div>
+								</div>
+								<div class="col-sm-4">
+									<div>CPU Temp : <b><a id="soc_temp"> - </a>&deg;C</b></div>
+								</div>
+								<div class="col-sm-4">
+									<div>CPU Load : <b><a id="avg_cpu_load"> - </a>%</b></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					
+
+				</div>
+
+				<div class="card" id="System" style="margin-top: 2% ;  ">
+
+					<div class="card-header" style="padding-top: 15px;">
+						<h2>System Command</h2>
+					</div>
+					<div class="card-body" style="padding: 0px; height: 183px;" >
+						<div class="col-sm-6" style="justify-content: center;">
+							<div class="row">
+
+								<div style="display: flex; flex-wrap: wrap;">
+									<div class="col" style="padding-left: 10px; padding-right: 10px;">
+										<input type="button" value="Shutdown PLC"
+											class="btn btn-block btn-primary btn_softshutdown">
+									</div>
+									
+									<div class="col">
+										<input type="button" value="Restart PLC"
+											class="btn btn-block btn-primary btn_restartplc">
+									</div>
+								</div>
+								
+							</div>
+						</div>
+					</div>
+
+				
+
+				</div>
+
+			</div>
+
+
+
+
+
+
+		</div>
+
+	</div>
+</body>
+
+</html>

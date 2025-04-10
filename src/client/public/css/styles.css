@@ -1,0 +1,318 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    background-color: #f8f9fa;
+}
+
+.container {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+}
+
+/* Sol Kısım (Header + Sidebar) */
+.sidebar-container {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    background: #cacaca;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+}
+
+/* Header */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+    background-color: #cacaca;
+    padding: 10px;
+}
+
+header img {
+    width: 180px;
+    height: 60px;
+}
+
+/* Sidebar */
+.sidebar {
+    flex-grow: 1;
+    padding-top: 10px;
+    height: 100%;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar ul li {
+    padding: 10px;
+}
+
+.sidebar ul li a {
+    color: black;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    gap: 15px;
+}
+
+.sidebar ul li a i {
+    font-size: 18px;
+}
+
+.sidebar ul li:hover {
+    background: #fd6005;
+}
+
+/* Main Content */
+main {
+    flex-grow: 1;
+    padding: 20px;
+    background: #fff;
+}
+
+.row {
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.row2 {
+    display: flex;
+    gap: 20px;
+    padding: 10px;
+}
+
+.col-sm-4 {
+    padding: 5px;
+}
+
+.btn {
+    width: 140px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: #fd6005;
+    color: white;
+    border-color: white;
+    margin-top: 20px;   
+        
+}
+
+.eth1-config,
+.eth2-config {
+    padding: 10px;
+}
+
+h2 {
+    color: #343a40;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.card {
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out;
+    width: 360px;
+    position: relative;         
+    padding: 0px;
+    height: 100%;
+}
+
+.card:hover {
+    transform: scale(1.02);
+}
+
+.card-header {
+    background-color: #fff;
+    color: black;
+    font-size: 19px;
+    font-weight: bold;
+    text-align: center;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 10px;
+}
+
+.card-body {
+    background-color: white;
+    padding: 20px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    height: 100%;
+}
+
+.card_io {
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out;
+    background-color: white;
+    width: 1800px;
+    height: 800px;
+    position: relative;
+}
+
+.card_io:hover {
+    transform: scale(1.02);
+}
+
+/* Giriş kutuları */
+.input-group-text {
+    display: flex;
+    color: black;
+    font-weight: bold;
+    margin: 5px;
+}
+
+.form-control {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    height: 30px;
+    width: 250px;
+    display: flex;
+}
+
+/* Layout Adjustments */
+#Network_Manager .row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+#eth1-config,
+#eth2-config {
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+    margin: 20px;
+}
+
+.btn-primary:hover {
+    background-color: #ff8239;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border: none;
+    margin: 8px;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+.btn-success {
+    background-color: #28a745;
+    border: none;
+    margin: 8px;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+
+/* WiFi tablosu */
+.table {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background-color: #007bff;
+    color: white;
+    text-align: center;
+}
+
+td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Ayrıcı çizgiler */
+hr {
+    border-top: 2px solid #fd6005;
+    opacity: 0.7;
+}
+
+.info-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    background: rgb(255, 255, 255);
+    color: rgb(0, 0, 0);
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+    border: 1px solid black;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tooltip {
+    position: absolute;
+    top: 30px;
+    right: 0;
+    background: black;
+    color: white;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    white-space: nowrap;
+    display: none;
+    z-index: 10;
+}
+
+.info-icon:hover .tooltip {
+    display: block;
+}
+
+h3 {
+    font-size: 20px;
+}
+
+#card-wifi {
+    border-radius: 20px;
+    width: 600px;
+}
+
+.card-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+    padding-right: 20px;
+}
+
+.card img {
+    max-width: 220px;
+    max-height: 180px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.card-header h2 {
+    text-align: center;
+    font-size: 19px;
+}
+

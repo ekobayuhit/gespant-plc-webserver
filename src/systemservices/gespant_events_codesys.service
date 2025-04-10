@@ -1,0 +1,13 @@
+[Unit]
+Description=Gespant Controller get events from codesys runtime
+After=codesyscontrol.service
+
+[Service]
+ExecStartPre=/bin/sleep 3
+ExecStart=/usr/bin/python3 /home/Gespant/folks_webserver_js/src/systemservices/events_codesys_svc.py
+#Restart=on-failure
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

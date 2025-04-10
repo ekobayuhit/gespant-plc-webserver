@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile first -->
+    <title>Gespant IO Coupler Webserver</title>
+    <link rel="icon" type="image/x-icon" href="/public/img/Gespant_2.png">
+
+    <script src="/public/lib/jquery/1.11.3/jquery.min.js"></script>
+    <script src="/client.js"></script>
+    <!-- <script src="public/lib/jquery/jquery.min.js"></script> -->
+    <!-- <script src="public/lib/jquery/jquery-migrate.min.js"></script>-->
+    <script src="/public/lib/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/public/lib/easing/easing.min.js"></script>
+    <script src="/public/lib/magnific-popup/magnific-popup.min.js"></script>
+    <script src="/public/lib/superfish/hoverIntent.js"></script>
+    <script src="/public/lib/superfish/superfish.min.js"></script>
+    <script src="/public/lib/wow/wow.min.js"></script>
+    <script src="/public/js/folksplc.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+
+
+    <link rel="stylesheet" href="/public/css/styles.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+
+</head>
+
+<body>
+
+    <div class="sidebar-container">
+        <header>
+            <img src="/public/img/gespant_withoutlogo.png" alt="Logo">
+        </header>
+
+        <nav class="sidebar" style="height:auto;">
+            <ul>
+                <li><a href="/index.html"><i class="fa-solid fa-house"></i> <span>Home</span></a></li>
+                <li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime Manager</span></a>
+                </li>
+                <li><a href="/public/js/Network.html"><i class="fa-solid fa-cogs"></i> <span>Network
+                            Configuration</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div id="content" style="margin-right: 220px; margin-top: 30px">
+        <div id="Program" style="margin-top: 2%;">
+            <h2>Runtime Manager</h2>
+            <div class="col">
+                <div class="row">
+                    <div class="card-container">
+                        <!-- Codesys -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Codesys v3 Runtime</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="col">
+                                    <img src="/public/img/Codesys_Logo.svg_.png" alt="CodesysV3">
+
+                                </div>
+                                <br>
+                                <div class="col">
+                                    <div>Status : <b><a id="codesys_prg_status"> - </a></b></div>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <input type="button" class="btn btn-success"
+                                        onclick="prg_en_btnHandling('CODESYS_PRG', 1)" value="ENABLE CODESYS">
+                                    <br>
+                                    <input type="button" class="btn btn-danger"
+                                        onclick="prg_en_btnHandling('CODESYS_PRG', 0)" value="DISABLE CODESYS">
+                                    <br>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <div>Demo Status : <b><a id="codesys_demo_status"> - </a></b></div>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <input type="button" class="btn btn-success"
+                                        onclick="prg_en_btnHandling('DEMOCODESYS_PRG', 1)" value="ENABLE CODESYS DEMO">
+                                    <br>
+                                    <input type="button" class="btn btn-danger"
+                                        onclick="prg_en_btnHandling('DEMOCODESYS_PRG', 0)" value="DISABLE CODESYS DEMO">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OpenPLC -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>OpenPLC v3 Runtime</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="col">
+                                    <img src="/public/img/openplc-logo.png" alt="OpenPLC">
+
+                                </div>
+                                <br>
+                                <div class="col">
+                                    <div>Status : <b><a id="openplc_prg_status"> - </a></b></div>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <input type="button" class="btn btn-success"
+                                        onclick="prg_en_btnHandling('OPENPLC_PRG', 1)" value="ENABLE OPENPLC">
+                                    <br>
+                                    <input type="button" class="btn btn-danger"
+                                        onclick="prg_en_btnHandling('OPENPLC_PRG', 0)" value="DISABLE OPENPLC">
+                                </div>
+                                <br>
+                                <div><a href="" id="link_openplc"></a></div>
+                            </div>
+                        </div>
+
+                        <!-- Node-Red -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Node-Red</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="col">
+                                    <img src="/public/img/node-red-logo.png" alt="Node-Red">
+
+                                </div>
+                                <br>
+                                <div class="col">
+                                    <div>Status : <b><a id="nodered_prg_status"> - </a></b></div>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <input type="button" class="btn btn-success"
+                                        onclick="prg_en_btnHandling('NODERED_PRG', 1)" value="ENABLE NODE-RED">
+                                    <br>
+                                    <input type="button" class="btn btn-danger"
+                                        onclick="prg_en_btnHandling('NODERED_PRG', 0)" value="DISABLE NODE-RED">
+                                </div>
+                                <br>
+                                <div><a href="" id="link_node_red"></a></div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+</body>
+
+</html>

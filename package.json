@@ -1,0 +1,30 @@
+{
+  "name": "Gespant-webserver",
+  "version": "1.0.0",
+  "description": "Webserver for Gespant PLC",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js"
+  },
+  "keywords": [
+    "template"
+  ],
+  "author": "Folks Automation",
+  "license": "Copyright 2024 by Folks Automation",
+  "dependencies": {
+    "@iiot2k/gpiox": "^2.1.4",
+    "cors": "^2.8.5",
+    "debug": "^4.3.6",
+    "dotenv": "^16.0.3",
+    "express": "^4.19.2",
+    "helmet": "^7.0.0",
+    "http-status-codes": "^2.2.0",
+    "ipaddr": "^0.1.0",
+    "morgan": "^1.10.0",
+    "node-network-manager": "^1.0.14",
+    "proxy-addr": "^2.0.7",
+    "sequelize": "^6.31.1",
+    "sequelize-cli": "^6.6.0",
+    "winston": "^3.8.2"
+  }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Device SN</title>
+    <script>
+        async function submitSerialNumber(event) {
+            event.preventDefault(); // Prevent default form submission
+
+            const serialNumber = document.getElementById('serialNumber').value;
+
+            const data = { deviceSN: serialNumber };
+
+            try {
+                const response = await fetch('http://192.168.1.101/api/v1/system/setdeviceSN', {
+                      method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    const jsonResponse = await response.json();
+                    console.log('Success:', jsonResponse);
+                    alert('Serial number submitted successfully!');
+                } else {
+                    console.error('Error:', response.statusText);
+                    alert('Failed to submit serial number.');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                alert('Network error occurred.');
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1> Folks PLC FC100B</h1>
+    <h2>Submit Device SN</h2>
+    <p>
+        Connect to the Eth1 port of the PLC using the default IP address 192.168.1.101.
+    </p>
+    <form id="serialNumberForm" onsubmit="submitSerialNumber(event)">
+        <label for="serialNumber">Serial Number:</label><br>
+        <input type="text" id="serialNumber" name="serialNumber" required><br><br>
+
+        <input type="submit" value="Submit">
+    </form>
+</body>

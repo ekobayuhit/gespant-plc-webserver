@@ -1,0 +1,56 @@
+/*===================================================================
+  Copyright � 2024 Folks Automation. All right reserved.
+===================================================================*/
+/*Mobile Page*/
+
+
+/*Tablet-Desktop Page*/
+  #menu-tablet-desktop {
+    text-align: center;
+    background-color: rgba(42, 50, 50, 0.849);
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100%;
+  }
+
+  /* General styles for the image */
+.responsive-img {
+  width: 100%;
+  height: auto; /* Maintain aspect ratio */
+  max-width: 100%; /* Ensure it doesn’t exceed the container width */
+  max-height: 100%; /* Prevent the image from exceeding the container height */
+  object-fit: contain; /* Ensures the image fits within the container without distorting */
+}
+
+/*Setting Screen*/
+/* Mobile styles (up to 768px width) */
+@media (max-width: 768px) {
+  #mobile-page {
+    display:visible;
+  }
+  #desktop-page{
+    display:none;
+  }
+  .responsive-img {
+    width: 150%; /* Adjust width to 80% of the container */
+    max-width: 150%; /* Ensure it doesn’t exceed the container width */
+    height: auto; /* Maintain aspect ratio */
+    object-fit:fill; /* Ensures the image fits within the container without distorting */
+  }
+}
+
+/* Desktop styles (for larger screens) */
+@media (min-width: 769px) {
+  #mobile-page {
+    display:none;
+  }
+  #desktop-page{
+    display:visible;
+  }
+  .responsive-img {
+    width: 100%; /* Adjust width to 50% of the container on desktop */
+    height: auto; /* Maintain aspect ratio */
+  }
+}
