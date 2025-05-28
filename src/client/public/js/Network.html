@@ -31,6 +31,353 @@
 
 <body>
 
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+
+            background: #f0f0f0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            width: 100%;
+        }
+
+        /* Sol Kısım (Header + Sidebar) */
+        .sidebar-container {
+            display: flex;
+            flex-direction: column;
+            width: 200px;
+            background: #cacaca;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            height: 100%;
+
+
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 80px;
+            background-color: #cacaca;
+            padding: 10px;
+
+        }
+
+        header img {
+            width: 180px;
+            height: 60px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            flex-grow: 1;
+            padding-top: 10px;
+            height: 100%;
+
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+
+        }
+
+        .sidebar ul li {
+            padding: 10px;
+
+        }
+
+        .sidebar ul li a {
+            color: black;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            gap: 15px;
+
+        }
+
+        .sidebar ul li a i {
+            font-size: 18px;
+        }
+
+        .sidebar ul li:hover {
+            background: #fd6005;
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .row {
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .row2 {
+            display: flex;
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .col-sm-4 {
+            padding: 5px;
+        }
+
+        .btn {
+            width: 140px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: #fd6005;
+            color: white;
+            border-color: white;
+            margin-top: 20px;
+        }
+
+        .eth1-config .eth2-config {
+            padding: 10px;
+        }
+
+
+
+        /* Genel stil ayarları */
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 {
+            color: #343a40;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease-in-out;
+            width: 360px;
+            position: relative;
+
+        }
+
+        .card:hover {
+            transform: scale(1.02);
+        }
+
+        .card-header {
+            background-color: #fff;
+            color: black;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            padding: 10px;
+        }
+
+        .card-body {
+            background-color: white;
+            padding: 20px;
+            height: 500px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+
+
+
+        /* Giriş kutuları */
+        .input-group-text {
+            display: flex;
+            color: black;
+            font-weight: bold;
+            margin: 5px;
+
+        }
+
+        .form-control {
+            border-radius: 5px;
+            border: 1px solid #ced4da;
+            height: 30px;
+            width: 250px;
+            display: flex;
+        }
+
+        /* Layout Adjustments */
+        #Network_Manager .row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Eth1 and Eth2 cards side by side */
+        #eth1-config,
+        #eth2-config {
+
+
+            width: 360px;
+            margin: 20px;
+        }
+
+        /* Butonlar 
+.btn {
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border: none;
+} */
+
+        .btn-primary:hover {
+            background-color: #ff8239;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+            margin: 8px;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border: none;
+            margin: 8px;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        /* WiFi tablosu */
+        .table {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            border: rgb(63, 63, 63) 0.5px;
+            border-spacing: 2px;
+        }
+
+        th {
+            background-color: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
+            text-align: center;
+            padding: 5px;
+
+        }
+
+        td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* Ayrıcı çizgiler */
+        hr {
+            border-top: 2px solid #fd6005;
+            opacity: 0.7;
+        }
+
+
+        .info-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            background: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            border: 1px solid black;
+            border-radius: 50%;
+
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tooltip {
+            position: absolute;
+            top: 30px;
+            /* İkonun hemen altına yerleştirdik */
+            right: 0;
+            background: black;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            white-space: nowrap;
+            display: none;
+            z-index: 10;
+        }
+
+        .info-icon:hover .tooltip {
+            display: block;
+        }
+
+
+        h3 {
+            font-size: 20px;
+        }
+
+
+        #card-wifi {
+            border-radius: 20px;
+            width: 600px;
+        }
+
+
+        #wifi_ap_table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        #wifi_ap_table th,
+        #wifi_ap_table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        #wifi_ap_table thead th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            text-align: left;
+            border-bottom: 2px solid #ccc;
+        }
+
+        #wifi_ap_table tr:hover {
+            background-color: #f9f9f9;
+        }
+    </style>
 
 
     <div class="container">
@@ -41,206 +388,220 @@
 
             <nav class="sidebar" style="height:auto;">
                 <ul>
-                    <li><a href="/index.html"><i class="fa-solid fa-house"></i> <span>Home</span></a></li>
-                    <li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime Manager</span></a>
+                    <li><a href="/index.html">
+                            <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+                        </a></li>
+                    <li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime
+                                Manager</span></a>
                     </li>
-                    <li><a href="/public/js/Network.html"><i class="fa-solid fa-cogs"></i> <span>Network
-                                Configuration</span></a></li>
+                    <li><a href="/public/js/Network.html">
+                            <i class="fa-solid fa-cogs"></i></i> <span>Network Configuration</span>
+                        </a></li>
                 </ul>
+
+
+                <p style="text-align:center; font-size:11px; color:black;">
+                    © 2025 Gespant. All rights reserved.
+                </p>
+
             </nav>
+
+
         </div>
 
 
-        <div id="content" style="margin-left: 220px;   margin-top: 30px">
+        <div id="content" style=" margin-left: 220px; margin-top: 40px">
+            <h4>Network Configuration</h4>
+            <div id="Network_Manager">
 
-            <div id="Network_Manager" style="margin-top: 2%">
-                <h2>Network Configuration</h2>
                 <div class="col">
                     <div class="row">
                         <!-- Eth1 Configuration - initially hidden -->
-                        <div class="col-md-5 col-lg-5 col-12" id="eth1-config" style="display: none;">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h2>Ethernet 1</h2>
-                                </div>
-                                <div class="card-body" style="height: 435px;">
-                                    <div id="cfg-eth1">
-                                        <br>
-                                        <div>IP Address : <b><a id="eth1_ipv4"> - </a></b></div>
-                                        <br>
-                                        <div>Subnet mask : <b><a id="eth1_subnet"> - </a></b></div>
-                                        <br>
-                                        <div>MAC : <b><a id="eth1_mac"> - </a></b></div>
-                                        <br>
-                                        <br>
-                                        <hr>
-                                        <br>
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text" id="eth1-new-ip">IP Address</span>
-                                            </div>
-                                            <br>
-                                            <input type="text" id="new_eth1_ip" class="form-control"
-                                                placeholder="New Eth1 IP Address" aria-label="New IP"
-                                                aria-describedby="eth1-new-ip">
+
+                        <div class="card" id="eth1-config" style="display: none;">
+                            <div class="card-header">
+                                <h3>Ethernet 1</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="cfg-eth1">
+                                    <br>
+                                    <div>IP Address : <b><a id="eth1_ipv4"> - </a></b></div>
+                                    <br>
+                                    <div>Subnet mask : <b><a id="eth1_subnet"> - </a></b></div>
+                                    <br>
+                                    <div>MAC : <b><a id="eth1_mac"> - </a></b></div>
+                                    <br>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <div class="input-group mb-3">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="eth1-new-ip">IP Address</span>
                                         </div>
                                         <br>
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text" id="eth1-new-subnet">Subnet Mask</span>
-                                            </div>
-                                            <br>
-                                            <input type="text" id="new_eth1_subnet" class="form-control"
-                                                placeholder="New Eth1 Subnet mask" aria-label="New Subnet"
-                                                aria-describedby="eth1-new-subnet">
-                                        </div>
-                                        <input type="button" value="Set IP"
-                                            class="btn btn-block btn-primary btn_set_eth_ip" id="set_eth1_ip">
+                                        <input type="text" id="new_eth1_ip" class="form-control"
+                                            placeholder="New Eth1 IP Address" aria-label="New IP"
+                                            aria-describedby="eth1-new-ip">
                                     </div>
+                                    <br>
+                                    <div class="input-group mb-3">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="eth1-new-subnet">Subnet
+                                                Mask</span>
+                                        </div>
+                                        <br>
+                                        <input type="text" id="new_eth1_subnet" class="form-control"
+                                            placeholder="New Eth1 Subnet mask" aria-label="New Subnet"
+                                            aria-describedby="eth1-new-subnet">
+                                    </div>
+                                    <input type="button" value="Set IP" class="btn btn-block btn-primary btn_set_eth_ip"
+                                        id="set_eth1_ip">
                                 </div>
                             </div>
                         </div>
+
+
                         <br>
                         <!-- Eth2 Configuration - initially hidden -->
-                        <div class="col-md-5 col-lg-5 col-12" id="eth2-config" style="display: none;">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h2>Ethernet 2</h2>
-                                </div>
-                                <div class="card-body" style="height: 435px;">
-                                    <div id="cfg-eth2">
-                                        <br>
-                                        <div>IP Address : <b><a id="eth2_ipv4"> - </a></b></div>
-                                        <br>
-                                        <div>Subnet mask : <b><a id="eth2_subnet"> - </a></b></div>
-                                        <br>
-                                        <div>MAC : <b><a id="eth2_mac"> - </a></b></div>
-                                        <br>
-                                        <br>
-                                        <hr>
-                                        <br>
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text" id="eth2-new-ip">IP Address</span>
-                                            </div>
-                                            <br>
-                                            <input type="text" id="new_eth2_ip" class="form-control"
-                                                placeholder="New Eth2 IP Address" aria-label="New IP"
-                                                aria-describedby="eth2-new-ip">
+
+                        <div class="card" id="eth2-config" style="display: none;">
+                            <div class="card-header">
+                                <h3>Ethernet 2</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="cfg-eth2">
+                                    <br>
+                                    <div>IP Address : <b><a id="eth2_ipv4"> - </a></b></div>
+                                    <br>
+                                    <div>Subnet mask : <b><a id="eth2_subnet"> - </a></b></div>
+                                    <br>
+                                    <div>MAC : <b><a id="eth2_mac"> - </a></b></div>
+                                    <br>
+                                    <br>
+                                    <hr>
+                                    <br>
+                                    <div class="input-group mb-3">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="eth2-new-ip">IP Address</span>
                                         </div>
                                         <br>
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text" id="eth2-new-subnet">Subnet Mask</span>
-                                            </div>
-                                            <br>
-                                            <input type="text" id="new_eth2_subnet" class="form-control"
-                                                placeholder="New Eth2 Subnet mask" aria-label="New Subnet"
-                                                aria-describedby="eth2-new-subnet">
-                                        </div>
-                                        <input type="button" value="Set IP"
-                                            class="btn btn-block btn-primary btn_set_eth_ip" id="set_eth2_ip">
+                                        <input type="text" id="new_eth2_ip" class="form-control"
+                                            placeholder="New Eth2 IP Address" aria-label="New IP"
+                                            aria-describedby="eth2-new-ip">
                                     </div>
+                                    <br>
+                                    <div class="input-group mb-3">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text" id="eth2-new-subnet">Subnet Mask</span>
+                                        </div>
+                                        <br>
+                                        <input type="text" id="new_eth2_subnet" class="form-control"
+                                            placeholder="New Eth2 Subnet mask" aria-label="New Subnet"
+                                            aria-describedby="eth2-new-subnet">
+                                    </div>
+                                    <input type="button" value="Set IP" class="btn btn-block btn-primary btn_set_eth_ip"
+                                        id="set_eth2_ip">
                                 </div>
                             </div>
                         </div>
+
                         <br>
 
 
                         <div class="row">
                             <!-- Bridge Configuration -->
-                            <div class="col-md-5 col-lg-5 col-12">
-                                <div class="card">
-                                    <div class="card-header">
-                                        <h2>ETH1/ETH2</h2>
 
-                                            <div class="info-icon">
-                                                i
-                                                <div class="tooltip">Establishing a ring network topology by bridging
-                                                    Eth1
-                                                    and Eth2
-                                                    (interface : br0).</div>
-                                            </div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>ETH1/ETH2</h3>
 
+                                    <div class="info-icon">
+                                        i
+                                        <div class="tooltip">Establishing a ring network topology by bridging Eth1
+                                            and Eth2
+                                            (interface : br0).</div>
                                     </div>
-                                    <div class="card-body" style="height: 435px;">
-                                        <div id="cfg-bridge">
-                                            <div>IP Address : <b><a id="br0_ipv4"> - </a></b></div>
-                                            <br>
-                                            <div>Subnet mask : <b><a id="br0_subnet"> - </a></b></div>
-                                            <br>
-                                            <div>MAC : <b><a id="br0_mac"> - </a></b></div>
-                                            <br>
-                                            <div>Status : <b><a id="br0_status"> - </a></b></div>
-                                            <br>
-                                            <hr>
-                                            <br>
-                                            <div class="input-group mb-3">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text" id="br0-new-ip">Bridge IP
-                                                        Address</span>
-                                                </div>
-                                                <br>
-                                                <input type="text" id="new_br0_ip" class="form-control"
-                                                    placeholder="New Bridge IP Address" aria-label="New Bridge IP"
-                                                    aria-describedby="br0-new-ip">
+
+                                </div>
+                                <div class="card-body">
+                                    <div id="cfg-bridge">
+                                        <div>IP Address : <b><a id="br0_ipv4"> - </a></b></div>
+                                        <br>
+                                        <div>Subnet mask : <b><a id="br0_subnet"> - </a></b></div>
+                                        <br>
+                                        <div>MAC : <b><a id="br0_mac"> - </a></b></div>
+                                        <br>
+                                        <div>Status : <b><a id="br0_status"> - </a></b></div>
+                                        <br>
+                                        <hr>
+                                        <br>
+                                        <div class="input-group mb-3">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text" id="br0-new-ip">Bridge IP
+                                                    Address</span>
                                             </div>
                                             <br>
-                                            <div class="input-group mb-3">
-                                                <div class="input-group-prepend">
-                                                    <span class="input-group-text" id="br0-new-subnet">Bridge Subnet
-                                                        Mask</span>
-                                                </div>
-                                                <br>
-                                                <input type="text" id="new_br0_subnet" class="form-control"
-                                                    placeholder="New Bridge Subnet Mask" aria-label="New Bridge Subnet"
-                                                    aria-describedby="br0-new-subnet">
-                                            </div>
-                                            <input type="button" value="Enable Bridge"
-                                                class="btn btn-block btn-success btn_enable_br0" id="enable_br0">
-                                            <input type="button" value="Disable Bridge"
-                                                class="btn btn-block btn-danger btn_disable_br0" id="disable_br0">
+                                            <input type="text" id="new_br0_ip" class="form-control"
+                                                placeholder="New Bridge IP Address" aria-label="New Bridge IP"
+                                                aria-describedby="br0-new-ip">
                                         </div>
+                                        <br>
+                                        <div class="input-group mb-3">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text" id="br0-new-subnet">Bridge Subnet
+                                                    Mask</span>
+                                            </div>
+                                            <br>
+                                            <input type="text" id="new_br0_subnet" class="form-control"
+                                                placeholder="New Bridge Subnet Mask" aria-label="New Bridge Subnet"
+                                                aria-describedby="br0-new-subnet">
+                                        </div>
+                                        <input type="button" value="Enable Bridge"
+                                            class="btn btn-block btn-success btn_enable_br0" id="enable_br0">
+                                        <input type="button" value="Disable Bridge"
+                                            class="btn btn-block btn-danger btn_disable_br0" id="disable_br0">
                                     </div>
                                 </div>
                             </div>
+
                         </div>
 
 
                         <!-- Eth3 Configuration - initially hidden -->
-                        <div class="col-md-5 col-lg-5 col-12" id="eth2-config">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h2>Ethernet 3</h2>
-                                </div>
-                                <div class="card-body" style="height: 435px;">
-                                    <div id="cfg-eth2">
-                                        <br>
-                                        <div>IP Address : <b><a id="eth2_ipv4"> 192.168.3.2 </a></b></div>
-                                        <br>
-                                        <div>Subnet mask : <b><a id="eth2_subnet"> 255.255.255.0 </a></b></div>
-                                        <br>
-                                        <div>MAC : <b><a id="eth2_mac"> - </a></b></div>
-                                        <br>
-                                        <br>
-                                        <hr>
-                                        <br>
+
+                        <div class="card" id="eth2-config">
+                            <div class="card-header">
+                                <h3>Ethernet 3</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="cfg-eth2">
+                                    <br>
+                                    <div>IP Address : <b><a id="eth2_ipv4"> 192.168.3.2 </a></b></div>
+                                    <br>
+                                    <div>Subnet mask : <b><a id="eth2_subnet"> 255.255.255.0 </a></b></div>
+                                    <br>
+                                    <div>MAC : <b><a id="eth2_mac"> - </a></b></div>
+                                    <br>
+                                    <br>
+                                    <hr>
+                                    <br>
 
 
-                                    </div>
                                 </div>
                             </div>
                         </div>
+
 
 
                     </div>
                     <br>
 
                 </div>
-
                 <br>
-                <h2>WiFi Configuration</h2>
-                <div class="card" id="card-wifi">
+                <br>
+                <h4>WiFi Configuration</h4>
+                <br><br>
+                <div class="card" id="card-wifi" style="margin-left: 35px;">
                     <div class="card-body">
 
                         <div class="col">
@@ -313,6 +674,17 @@
 
         </div>
     </div>
+
+    <script>
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll(".sidebar ul li a").forEach(link => {
+
+            if (currentPath.includes(link.getAttribute("href"))) {
+                link.parentElement.classList.add("active");
+            }
+        });
+    </script>
 
 
 </body>

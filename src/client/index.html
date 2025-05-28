@@ -24,7 +24,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 	<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
 
-	
+
 </head>
 
 <body>
@@ -36,79 +36,105 @@
 
 			<nav class="sidebar" style="height:auto;">
 				<ul>
-					<li><a href="/index.html"><i class="fa-solid fa-house"></i> <span>Home</span></a></li>
-					<li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime Manager</span></a>
-					</li>
-					<li><a href="/public/js/Network.html"><i class="fa-solid fa-cogs"></i> <span>Network
-								Configuration</span></a></li>
+					<li><a href="/index.html">
+							<i class="fa-solid fa-house"></i> <span>Dashboard</span>
+						</a></li>
+					<li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime
+                                Manager</span></a>
+                    </li>
+					<li><a href="/public/js/Network.html">
+							<i class="fa-solid fa-cogs"></i></i> <span>Network Configuration</span>
+						</a></li>
 				</ul>
+
+
+				<p style="text-align:center; font-size:11px; color:black;">
+					© 2025 Gespant. All rights reserved.
+				</p>
+
+
+
 			</nav>
 		</div>
-		<div id="content" style="margin-left: 220px;   margin-top: 30px">
 
-			<div class="card-container">
+		<div id="content" style="margin-left: 220px; margin-top: 40px">
+			<h4>Dashboard</h4>
 
-				<div class="card" id="System" style="margin-top: 2%">
+			<div class="col">
+				<div class="row">
+					<div class="card-container">
 
-					<div class="card-header" style="padding-top: 15px;">
-						<h2>System Info</h2>
-					</div>
-					<div class="card-body" style="padding: 0px;">
-						<div class="col">
-							<div class="row">
-								<div class="col-sm-4">
-									<div>Device Type : <b><a id="device_type"> - </a></b></div>
-								</div>
-								<div class="col-sm-4">
-									<div>Device SN : <b><a id="device_sn"> - </a></b></div>
-								</div>
-								<div class="col-sm-4">
-									<div>Uptime : <b><a id="system_uptime"> - </a></b></div>
-								</div>
-								<div class="col-sm-4">
-									<div>CPU Temp : <b><a id="soc_temp"> - </a>&deg;C</b></div>
-								</div>
-								<div class="col-sm-4">
-									<div>CPU Load : <b><a id="avg_cpu_load"> - </a>%</b></div>
-								</div>
+						<div class="card" id="System">
+
+							<div class="card-header" style="padding-top: 15px;">
+								<h2>System Info</h2>
 							</div>
-						</div>
-					</div>
-
-					
-
-				</div>
-
-				<div class="card" id="System" style="margin-top: 2% ;  ">
-
-					<div class="card-header" style="padding-top: 15px;">
-						<h2>System Command</h2>
-					</div>
-					<div class="card-body" style="padding: 0px; height: 183px;" >
-						<div class="col-sm-6" style="justify-content: center;">
-							<div class="row">
-
-								<div style="display: flex; flex-wrap: wrap;">
-									<div class="col" style="padding-left: 10px; padding-right: 10px;">
-										<input type="button" value="Shutdown PLC"
-											class="btn btn-block btn-primary btn_softshutdown">
-									</div>
-									
-									<div class="col">
-										<input type="button" value="Restart PLC"
-											class="btn btn-block btn-primary btn_restartplc">
+							<div class="card-body" style="padding: 0px;">
+								<div class="col">
+									<div class="row" style="padding-top: 0px; padding-bottom: 15px;">
+										<div class="col-sm-4">
+											<div>Device Type : <b><a id="device_type"> - </a></b></div>
+										</div>
+										<div class="col-sm-4">
+											<div>Device SN : <b><a id="device_sn"> - </a></b></div>
+										</div>
+										<div class="col-sm-4">
+											<div>Software Revision : <b><a id="software_revision"> V01 </a></b>
+											</div>
+										</div>
+										<div class="col-sm-4">
+											<div>Uptime : <b><a id="system_uptime"> - </a></b></div>
+										</div>
+										<div class="col-sm-4">
+											<div>CPU Temp : <b><a id="soc_temp"> - </a>&deg;C</b></div>
+										</div>
+										<div class="col-sm-4">
+											<div>CPU Load : <b><a id="avg_cpu_load"> - </a>%</b></div>
+										</div>
 									</div>
 								</div>
-								
 							</div>
+
+
+
 						</div>
+
+						<div class="card" id="System">
+
+							<div class="card-header" style="padding-top: 15px;">
+								<h2>System Command</h2>
+							</div>
+							<div class="card-body" style="padding: 0px; height: 183px;">
+								<div class="col-sm-6" style="justify-content: center;">
+									<div class="row">
+
+										<div style="display: flex; flex-wrap: wrap;">
+											<div class="col" style="padding-left: 10px; padding-right: 10px;">
+												<input type="button" value="Shutdown PLC"
+													class="btn btn-block btn-primary btn_softshutdown">
+											</div>
+
+											<div class="col">
+												<input type="button" value="Restart PLC"
+													class="btn btn-block btn-primary btn_restartplc">
+											</div>
+										</div>
+
+									</div>
+								</div>
+							</div>
+
+
+
+						</div>
+
 					</div>
 
-				
-
 				</div>
-
 			</div>
+
+
+
 
 
 
@@ -118,6 +144,17 @@
 		</div>
 
 	</div>
+
+	<script>
+
+		const currentPath = window.location.pathname;
+		document.querySelectorAll(".sidebar ul li a").forEach(link => {
+
+			if (currentPath.includes(link.getAttribute("href"))) {
+				link.parentElement.classList.add("active");
+			}
+		});
+	</script>
 </body>
 
 </html>
