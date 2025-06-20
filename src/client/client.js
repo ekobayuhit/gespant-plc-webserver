@@ -71,6 +71,11 @@ $(function main(){ //wait for the page to be fully loaded
 	$(".btn_softshutdown").click(softshutdown)
 	$(".btn_restartplc").click(restartplc)
 	// get_latest_webserver_version()
+
+	getDeviceScanner()
+	timerHandler_1000 = setInterval(function(){
+		getDeviceScanner()
+	}, 10000) //Scan periodically in ms
 })
 
 function format_time(seconds){
@@ -714,4 +719,43 @@ function get_latest_webserver_version(){
 			document.getElementById("webserver_latest_version").innerHTML = res.data
 		}
 	},"json") //server response shuld be in JSON encoded format
+}
+
+function getDeviceScanner() {
+  console.log('getDeviceScanner');
+
+  $.get("/api/v1/scanner/scan_iodevice", function (res) {
+    if (res.success === true) {
+      console.log(res);
+	  
+	  const deviceList = document.getElementById('deviceList');
+
+  	  // Clear previous results
+	  deviceList.innerHTML = '';
+
+      // Check if the response data is an empty array
+      if (!Array.isArray(res.data) || res.data.length === 0) {
+        deviceList.innerHTML = `
+          <div class="col-sm-12">
+            <span>No IO Coupler found.</span>
+          </div>
+        `;
+        return;
+      }
+
+      // Append each device
+      res.data.forEach(device => {
+        const div = document.createElement('div');
+        div.className = 'col-sm-12';
+        div.innerHTML = `<strong>${device.name}</strong> – ${device.ip}`;
+        deviceList.appendChild(div);
+      });
+    } else {
+      deviceList.innerHTML = `
+        <div class="col-sm-12">
+          <span>Error retrieving device list.</span>
+        </div>
+      `;
+    }
+  }, "json");
 }

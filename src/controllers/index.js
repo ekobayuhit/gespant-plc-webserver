@@ -3,4 +3,5 @@ module.exports = {
   ProgramController: require("./program-controller"),
   GPIOController: require("./gpio-controller"),
   NetworkController: require("./network-controller"),
+  DeviceScanner: require("./deviceScanner")
 }

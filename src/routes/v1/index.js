@@ -1,6 +1,6 @@
 const express = require("express")
 
-const { SystemInfoController, ProgramController, GPIOController, NetworkController } = require("../../controllers")
+const { SystemInfoController, ProgramController, GPIOController, NetworkController, DeviceScanner } = require("../../controllers")
 
 const router = express.Router()
 
@@ -47,5 +47,10 @@ router.get("/network/eth_getMacAddr", NetworkController.eth_get_macaddr)
 router.get("/network/eth_brstatus", NetworkController.eth_get_bridge_status)
 router.post("/network/eth_en_bridge", NetworkController.eth_enable_bridge)
 router.post("/network/eth_disable_bridge", NetworkController.eth_disable_bridge)
+
+/**
+ * Device Scanner
+ */
+router.get("/scanner/scan_iodevice", DeviceScanner.scanNetwork)
 
 module.exports = router
