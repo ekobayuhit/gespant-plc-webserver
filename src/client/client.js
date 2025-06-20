@@ -30,6 +30,11 @@ var net = {
 
 const eth3_ip = "192.168.3.2"
 
+let isScanning = false;
+let countdown = 10;
+let timerCountdown = null;
+let timerInterval = 1000; // 1 second
+
 $(function main(){ //wait for the page to be fully loaded
 	
 	// getGPIO(gpio_updateCurrentStatus) //update the GPIO status after loading the page
@@ -72,10 +77,7 @@ $(function main(){ //wait for the page to be fully loaded
 	$(".btn_restartplc").click(restartplc)
 	// get_latest_webserver_version()
 
-	getDeviceScanner()
-	timerHandler_1000 = setInterval(function(){
-		getDeviceScanner()
-	}, 10000) //Scan periodically in ms
+	startCountdown();
 })
 
 function format_time(seconds){
@@ -721,41 +723,58 @@ function get_latest_webserver_version(){
 	},"json") //server response shuld be in JSON encoded format
 }
 
-function getDeviceScanner() {
-  console.log('getDeviceScanner');
+function startCountdown() {
+  document.getElementById('countdown').innerText = countdown;
 
-  $.get("/api/v1/scanner/scan_iodevice", function (res) {
+  timerCountdown = setInterval(() => {
+    if (countdown > 0) {
+      countdown--;
+      document.getElementById('countdown').innerText = countdown;
+    } else if (!isScanning) {
+      clearInterval(timerCountdown); // pause countdown
+      getDeviceScanner(); // scan and wait for result
+    }
+  }, timerInterval);
+}
+
+async function getDeviceScanner() {
+  isScanning = true;
+  const deviceList = document.getElementById('deviceList');
+  deviceList.innerHTML = '<div class="col-sm-12"><span>Scanning...</span></div>';
+
+  try {
+    const response = await fetch("/api/v1/scanner/scan_iodevice");
+    const res = await response.json();
+
+    deviceList.innerHTML = '';
+
     if (res.success === true) {
-      console.log(res);
-	  
-	  const deviceList = document.getElementById('deviceList');
-
-  	  // Clear previous results
-	  deviceList.innerHTML = '';
-
-      // Check if the response data is an empty array
+	  console.log(res)
       if (!Array.isArray(res.data) || res.data.length === 0) {
         deviceList.innerHTML = `
-          <div class="col-sm-12">
-            <span>No IO Coupler found.</span>
-          </div>
+          <div class="col-sm-12"><span>No IO Coupler found.</span></div>
         `;
-        return;
+      } else {
+        res.data.forEach(device => {
+          const div = document.createElement('div');
+          div.className = 'col-sm-12';
+          div.innerHTML = `<strong>${device.name}</strong> – ${device.ip}`;
+          deviceList.appendChild(div);
+        });
       }
-
-      // Append each device
-      res.data.forEach(device => {
-        const div = document.createElement('div');
-        div.className = 'col-sm-12';
-        div.innerHTML = `<strong>${device.name}</strong> – ${device.ip}`;
-        deviceList.appendChild(div);
-      });
     } else {
       deviceList.innerHTML = `
-        <div class="col-sm-12">
-          <span>Error retrieving device list.</span>
-        </div>
+        <div class="col-sm-12"><span>Error retrieving device list.</span></div>
       `;
     }
-  }, "json");
+  } catch (err) {
+    deviceList.innerHTML = `
+      <div class="col-sm-12"><span>Scan failed: ${err.message}</span></div>
+    `;
+  } finally {
+    isScanning = false;
+    countdown = 10;
+    document.getElementById('countdown').innerText = countdown;
+    startCountdown(); // restart countdown after scan
+  }
 }
