@@ -32,7 +32,7 @@ function isValidDevice(ip) {
     const options = {
       hostname: ip,
       port: 80,
-      path: '/api/modbus-confidg',
+      path: '/api/modbus-config',
       method: 'GET',
       timeout: 2000,
     };
