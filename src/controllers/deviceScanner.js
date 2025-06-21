@@ -31,8 +31,8 @@ function isValidDevice(ip) {
   return new Promise((resolve) => {
     const options = {
       hostname: ip,
-      port: 8080,
-      path: '/api/modbus-config',
+      port: 80,
+      path: '/api/modbus-confidg',
       method: 'GET',
       timeout: 2000,
     };
