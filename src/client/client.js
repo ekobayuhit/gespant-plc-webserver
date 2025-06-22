@@ -758,7 +758,7 @@ async function getDeviceScanner() {
         res.data.forEach(device => {
           const div = document.createElement('div');
           div.className = 'col-sm-12';
-          div.innerHTML = `<strong>${device.name}</strong> – ${device.ip}`;
+          div.innerHTML = `<strong>${device.name}</strong> - ${device.ip} - Port ${device.tcpPort}`;
           deviceList.appendChild(div);
         });
       }

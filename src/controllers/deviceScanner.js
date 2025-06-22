@@ -47,7 +47,7 @@ function isValidDevice(ip) {
           const json = JSON.parse(data);
           if (json.baudRate && json.tcpPort && json.naming) {
             // console.log(`Found device at ${ip}: ${json.naming}`);
-            resolve({ ip, name: json.naming });
+            resolve({ ip, name: json.naming, tcpPort: json.tcpPort });
           } else {
             resolve(null);
           }
