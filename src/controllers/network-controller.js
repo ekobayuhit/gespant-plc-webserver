@@ -427,7 +427,7 @@ const eth_get_macaddr = (req, res) => {
             eth.mac_addr[1] = stdout.toString()
             // console.log(`mac addr eth1: ${eth.mac_addr[1]}`)
             
-            exec('cat /sys/class/net/eth1/address', (error, stdout, stderr) => {
+            exec('cat /sys/class/net/eth2/address', (error, stdout, stderr) => {
                 if (error) {
                     // console.log(`error: ${error.message}`)
                 }

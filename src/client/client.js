@@ -552,7 +552,7 @@ function get_Eth_MacAddr() {
 
 			if(eth1_mac) eth1_mac.innerHTML = res.data.mac_addr[0]
 			if(eth2_mac) eth2_mac.innerHTML = res.data.mac_addr[1]
-			if(eth3_mac) eth2_mac.innerHTML = res.data.mac_addr[2]
+			if(eth3_mac) eth3_mac.innerHTML = res.data.mac_addr[2]
 
 			net.eth1.mac_addr = res.data.mac_addr[0]
 			net.eth2.mac_addr = res.data.mac_addr[1]
