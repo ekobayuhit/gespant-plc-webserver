@@ -71,11 +71,11 @@ $(function main() { //wait for the page to be fully loaded
 	}
 
 	if(page === "io_coupler.html"){
-		document.addEventListener("DOMContentLoaded", function () {
+		// Run once when page loads
+		document.addEventListener("DOMContentLoaded", () => {
 			const modal = document.getElementById("editModal");
-			document.getElementById("closeModal").addEventListener("click", () => {
-				modal.style.display = "none";
-			});
+
+			// Close modal when clicking outside the modal content
 			window.addEventListener("click", (event) => {
 				if (event.target === modal) {
 					modal.style.display = "none";
@@ -228,7 +228,7 @@ function prg_updateCurrentStatus(id, value) {
 				linkEl.style.cursor = "pointer";
 				linkEl.onclick = () => window.open(url, "_blank", "noopener");
 			}
-			console.log(`${svc.linkEl} -> ${url}`);
+			// console.log(`${svc.linkEl} -> ${url}`);
 		} else {
 			// clear
 			if (linkEl.tagName && linkEl.tagName.toLowerCase() === 'a') {
@@ -813,19 +813,16 @@ async function getDeviceScanner() {
 		const res = await response.json();
 
 		deviceList.innerHTML = '';
-
-		let deviceCount = res.data.length;
-		document.getElementById('devicecount').innerText = deviceCount;
-
+		
+		let deviceCount = 0
+		
 		if (res.success === true) {
-			console.log(res)
+			// console.log(res)
 			if (!Array.isArray(res.data) || res.data.length === 0) {
 				deviceList.innerHTML = `
           <div class="col-sm-12"><span>No IO Coupler found.</span></div>
         `;
 			} else {
-
-
 				res.data.forEach((device, index) => {
 					const wrapper = document.createElement('div');
 					wrapper.style.display = 'flex';
@@ -879,6 +876,8 @@ async function getDeviceScanner() {
 						showEditModal(device);
 
 					});
+					
+					deviceCount = deviceCount + 1
 				});
 
 			}
@@ -887,6 +886,7 @@ async function getDeviceScanner() {
         <div class="col-sm-12"><span>Error retrieving device list.</span></div>
       `;
 		}
+		document.getElementById('devicecount').innerText = deviceCount;
 	} catch (err) {
 		deviceList.innerHTML = `
       <div class="col-sm-12"><span>Scan failed: ${err.message}</span></div>
@@ -903,6 +903,8 @@ async function getDeviceScanner() {
 function showEditModal(device) {
 	const modal = document.getElementById("editModal");
 	const modalContent = document.getElementById("modalContent");
+
+	const deviceLink = `http://${device.ip}/IO_Mapping.html`;
 
 	modalContent.innerHTML = `
 		<div style="display: flex; align-items: center; margin-bottom: 10px;">
@@ -924,8 +926,29 @@ function showEditModal(device) {
 			<span style="width: 100px; font-weight: bold;">Baudrate:</span>
 			<input type="text" id="deviceBaudrate" readonly value="${device.baudRate}" style="flex: 1; padding: 5px;" />
 		</div>
+
+		<div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px;">
+			<a href="${deviceLink}" target="_blank"
+				style="padding: 6px 8px; text-align: left; background-color: #007bff; color: white;
+						border: none; border-radius: 4px; text-decoration: none; display: inline-block;
+						cursor: pointer; font-size: 14px;">
+				Open Device ${device.name}
+			</a>
+			<p style="margin: 0; font-size: 11px; color: #777;">
+				Note: the device can be opened only when your computer is on the same network as the IO Coupler device.
+			</p>
+		</div>
 	`;
 
+	// Show modal
 	modal.style.display = "flex";
+
+	// Close button (attach each time modal is created)
+	const closeBtn = document.getElementById("closeModal");
+	if (closeBtn) {
+		closeBtn.addEventListener("click", () => {
+			modal.style.display = "none";
+		});
+	}
 }
 
