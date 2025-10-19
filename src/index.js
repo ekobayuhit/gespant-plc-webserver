@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const https = require('https');
 const { generateKeyPairSync } = require('crypto');
 const fs = require('fs');
+const fsExtra = require('fs-extra');
 const path = require('path');
 const { execSync } = require('child_process');
 const exec = require('child_process').exec;
@@ -166,32 +167,113 @@ setImmediate(function init() {
   });
 });
 
-
-let isScanning = false;
-app.get("/scan-progress", (req, res) => {
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
-  res.setHeader("Connection", "keep-alive");
-
-  function sendProgress(percent) {
-    res.write(`data: ${percent}\n\n`);
+/**********************************************************************************************/
+/**
+ * Troubleshoot Logs
+ *  - Install Zip
+ */
+const ZIP_PASSWORD = 'dbg-gespant123;
+/**
+ * Helper: capture output of shell command to file
+ */
+function captureCommandToFile(command, filename, logDir) {
+  try {
+    const output = execSync(command, { encoding: 'utf8' });
+    fsExtra.writeFileSync(path.join(logDir, filename), output);
+  } catch (err) {
+    fsExtra.writeFileSync(
+      path.join(logDir, filename),
+      `Error executing ${command}:\n${err.message}`
+    );
   }
+}
 
-  isScanning = true;
+app.get('/export-troubleshoot', async (req, res) => {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').split('Z')[0];
+  const filename = `troubleshoot-${timestamp}.zip`;
 
-  enqueueModbusOperation(async () => {
-    try {
-      await scanDevices(sendProgress);
-      res.write(`data: done\n\n`);
-    } catch (err) {
-      res.write(`data: error:${err.message}\n\n`);
-    } finally {
-      isScanning = false;
-      res.end();
+  const TEMP_DIR = `/tmp/troubleshoot_${timestamp}`;
+  const LOG_DIR = path.join(TEMP_DIR, 'logs');
+  const EXPORT_PATH = path.join(TEMP_DIR, filename);
+
+  try {
+    await fsExtra.ensureDir(LOG_DIR);
+
+    // System logs
+    const syslogPaths = ['/var/log/syslog', '/var/log/messages'];
+    const kernelLog = '/var/log/kern.log';
+
+    for (const logPath of syslogPaths) {
+      if (fsExtra.existsSync(logPath)) {
+        await fsExtra.copy(logPath, path.join(LOG_DIR, path.basename(logPath)));
+        break;
+      }
     }
-  }, 'very-high');
-});
 
+    if (fsExtra.existsSync(kernelLog)) {
+      await fsExtra.copy(kernelLog, path.join(LOG_DIR, 'kern.log'));
+    }
+
+    // System metrics
+    captureCommandToFile('uptime', 'uptime.txt', LOG_DIR);
+    captureCommandToFile('free -h', 'memory.txt', LOG_DIR);
+    captureCommandToFile('top -b -n 1', 'cpu_top.txt', LOG_DIR);
+    captureCommandToFile('df -h', 'disk_usage.txt', LOG_DIR);
+    captureCommandToFile('mount', 'mounts.txt', LOG_DIR);
+    captureCommandToFile('ip a', 'ip_address.txt', LOG_DIR);
+    captureCommandToFile('ip r', 'routing.txt', LOG_DIR);
+    captureCommandToFile('ifconfig -a', 'ifconfig.txt', LOG_DIR);
+    captureCommandToFile('cat /proc/cpuinfo', 'cpuinfo.txt', LOG_DIR);
+    captureCommandToFile('cat /proc/meminfo', 'meminfo.txt', LOG_DIR);
+    captureCommandToFile('dmesg', 'dmesg.txt', LOG_DIR);
+
+    // Boot and service logs
+    try {
+      execSync('which journalctl');
+      captureCommandToFile('journalctl --boot', 'boot_sequence.txt', LOG_DIR);
+      captureCommandToFile('journalctl --priority=3 --boot', 'service_errors.txt', LOG_DIR);
+    } catch {
+      fsExtra.writeFileSync(
+        path.join(LOG_DIR, 'boot_sequence.txt'),
+        'journalctl not available — boot logs not captured.\n'
+      );
+    }
+
+    // systemd-analyze
+    try {
+      execSync('which systemd-analyze');
+      captureCommandToFile('systemd-analyze blame', 'systemd_blame.txt', LOG_DIR);
+      captureCommandToFile('systemd-analyze critical-chain', 'systemd_critical_chain.txt', LOG_DIR);
+    } catch {
+      fsExtra.writeFileSync(
+        path.join(LOG_DIR, 'systemd_blame.txt'),
+        'systemd-analyze not available — blame not captured.\n'
+      );
+    }
+
+    // Hardware info
+    captureCommandToFile('ip link', 'interfaces.txt', LOG_DIR);
+    captureCommandToFile('iw dev', 'wifi_iw_dev.txt', LOG_DIR);
+    captureCommandToFile('iwconfig', 'wifi_iwconfig.txt', LOG_DIR);
+    captureCommandToFile('lsusb', 'usb_devices.txt', LOG_DIR);
+    captureCommandToFile('lspci', 'pci_devices.txt', LOG_DIR);
+    captureCommandToFile('dmesg | grep -i eth', 'dmesg_eth.txt', LOG_DIR);
+    captureCommandToFile('dmesg | grep -i usb', 'dmesg_usb.txt', LOG_DIR);
+
+    // Compress logs into password-protected ZIP
+    const zipCmd = `cd ${TEMP_DIR} && zip -r -P "${ZIP_PASSWORD}" ${filename} logs`;
+    execSync(zipCmd);
+
+    // Send zip for download
+    res.download(EXPORT_PATH, filename, async (err) => {
+      await fsExtra.remove(TEMP_DIR);
+      if (err) console.error('Download error:', err);
+    });
+
+  } catch (error) {
+    res.status(500).send('Error generating troubleshoot package:\n' + error.message);
+  }
+});
 
 app.listen(ServerConfig.PORT, () => {
   console.log(`Successfully started the Gespant webserver on PORT : ${ServerConfig.PORT}`)

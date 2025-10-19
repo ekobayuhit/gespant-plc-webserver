@@ -92,8 +92,8 @@ $(function main() { //wait for the page to be fully loaded
 	$(".scan_wifi").click(scan_WiFi_AccessPoint)
 	$(".disconnect_wifi").click(disconnect_wifi)
 
-	$(".btn_softshutdown").click(softshutdown)
 	$(".btn_restartplc").click(restartplc)
+	$(".download_TSlogs").on("click", download_TSlogs);
 	// get_latest_webserver_version()
 
 	//startCountdown();
@@ -762,15 +762,6 @@ function disable_eth_bridge() {
 	}
 }
 
-function softshutdown() {
-	const usr_confirm = confirm("Soft Shutdown the PLC?");
-	if (usr_confirm) {
-		$.post("/api/v1/system/softshutdown", {}, function (res) {
-			alert(res.message);
-		}, "json");
-	}
-}
-
 function restartplc() {
 	const usr_confirm = confirm("Restart the PLC?");
 	if (usr_confirm) {
@@ -953,3 +944,16 @@ function showEditModal(device) {
 	}
 }
 
+function download_TSlogs() {
+	const btn = document.getElementById("downloadBtn");
+	btn.disabled = true;
+	btn.innerText = "Generating...";
+
+	window.location.href = "/export-troubleshoot";
+
+	// Optional: reset after delay (since we can't detect download complete)
+	setTimeout(() => {
+		btn.disabled = false;
+		btn.innerText = "Download Logs";
+	}, 5000);
+}
