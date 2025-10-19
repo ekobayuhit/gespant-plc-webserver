@@ -2,11 +2,14 @@ const { StatusCodes } = require("http-status-codes")
 const fs = require('fs')
 const readline = require('readline')
 var os = require('os')
+const path = require("path")
 
 const { exec } = require('child_process')
 const network = require("node-network-manager")
 
-const parentdir = "/home/Gespant/folks_webserver_js/src"
+// Base dir relative to this file
+const parentdir = path.resolve(__dirname, "../"); // go up from src/
+
 const command_eth_restore_default = 'cat ' + parentdir + '/config/interfaces.default > /etc/network/interfaces'
 
 // Helper function to convert CIDR to subnet mask
@@ -357,7 +360,7 @@ const eth_get_ip = (req, res) => {
             console.error('Stderr from ip addr:', stderr);
         }
 
-        const target_eth = ['eth0', 'eth1'];
+        const target_eth = ['eth0', 'eth1', 'eth2'];
         const eth = {
             ip: {},
             subnet: {},
@@ -453,6 +456,7 @@ function eth_restore_default(){
                 }
             })
         })
+        eth_disable_bridge()
         //restart network service 
         exec('systemctl restart networking.service', (error, stdout, stderr) => {
             if (error) {

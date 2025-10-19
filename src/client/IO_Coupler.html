@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile first -->
+	<title>Gespant PLC Webserver</title>
+	<link rel="icon" type="image/x-icon" href="public/img/Gespant_2.png">
+
+	<script src="public/lib/jquery/1.11.3/jquery.min.js"></script>
+	<script type="text/javascript" src="client.js"></script>
+	<!-- <script src="public/lib/jquery/jquery.min.js"></script> -->
+	<!-- <script src="public/lib/jquery/jquery-migrate.min.js"></script>-->
+	<script src="public/lib/bootstrap/js/bootstrap.min.js"></script>
+	<script src="public/lib/easing/easing.min.js"></script>
+	<script src="public/lib/magnific-popup/magnific-popup.min.js"></script>
+	<script src="public/lib/superfish/hoverIntent.js"></script>
+	<script src="public/lib/superfish/superfish.min.js"></script>
+	<script src="public/lib/wow/wow.min.js"></script>
+	<script src="public/js/folksplc.js"></script>
+	<script src="public/js/vue.global.js"></script>
+
+	<link rel="stylesheet" href="public/css/styles.css">
+	<link rel="stylesheet" href="public/css/allmin.css">
+</head>
+
+<body>
+
+	<style>
+		.scan-button {
+			display: flex;
+			flex-direction: column;
+			padding: 10px 20px;
+			font-size: 16px;
+			font-weight: 500;
+			color: white;
+			background: linear-gradient(145deg, #4caf50, #45a049);
+			border: none;
+			border-radius: 8px;
+			cursor: pointer;
+			box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+			transition: background 0.3s ease;
+			width: 150px;
+		}
+
+		.scan-button:hover {
+			background: linear-gradient(145deg, #45a049, #4caf50);
+		}
+
+		.progress-wrapper {
+			width: 100%;
+			max-width: 150px;
+			margin-bottom: 8px;
+		}
+
+		.progress-bar-background {
+			width: 100%;
+			height: 3px;
+			background-color: #e0e0e0;
+			border-radius: 6px;
+			overflow: hidden;
+		}
+
+		.progress-bar-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #4caf50, #81c784);
+			transition: width 0.3s ease-in-out;
+			border-radius: 6px;
+		}
+
+		.scan-button:disabled,
+		.scan-button.disabled {
+			background: #ccc;
+			cursor: not-allowed;
+			box-shadow: none;
+			color: #666;
+		}
+
+
+		/* Modal backdrop */
+		.modal {
+			position: fixed;
+			z-index: 1050;
+			left: 0;
+			top: 0;
+			width: 100vw;
+			height: 100vh;
+			background-color: rgba(0, 0, 0, 0.6);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			animation: fadeIn 0.3s;
+		}
+
+		/* Modal box */
+		.modal-dialog {
+			background-color: #fff;
+			border-radius: 12px;
+			padding: 25px 30px;
+			width: 400px;
+			max-width: 90%;
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+			position: relative;
+			animation: slideUp 0.4s ease;
+		}
+
+		/* Modal body */
+		.modal-body {
+			margin-top: 10px;
+			font-size: 14px;
+			color: #333;
+			line-height: 1.5;
+		}
+
+		/* Footer buttons */
+		.modal-footer {
+			display: flex;
+			justify-content: flex-end;
+			gap: 10px;
+			margin-top: 20px;
+		}
+
+
+		/* Close (X) button */
+		.close-button {
+			position: absolute;
+			top: 12px;
+			right: 18px;
+			font-size: 22px;
+			color: #888;
+			cursor: pointer;
+			transition: color 0.2s;
+		}
+
+		.close-button:hover {
+			color: red;
+		}
+
+		/* Animations */
+		@keyframes fadeIn {
+			from {
+				opacity: 0;
+			}
+
+			to {
+				opacity: 1;
+			}
+		}
+
+		@keyframes slideUp {
+			from {
+				transform: translateY(50px);
+				opacity: 0;
+			}
+
+			to {
+				transform: translateY(0);
+				opacity: 1;
+			}
+		}
+
+
+		.progress-bar-background {
+			width: 100%;
+			background-color: #eee;
+			border-radius: 3px;
+			overflow: hidden;
+		}
+
+		.progress-bar-fill {
+			width: 0%;
+			height: 100%;
+			background-color: #4caf50;
+			transition: width 0.2s ease;
+		}
+	</style>
+
+	<div class="container">
+		<div class="sidebar-container">
+			<header>
+				<img src="public/img/gespant_withoutlogo.png" alt="Logo">
+			</header>
+
+			<nav class="sidebar" style="height:auto;">
+				<ul>
+					<li><a href="/index.html">
+							<i class="fa-solid fa-house"></i> <span>Dashboard</span>
+						</a></li>
+					<li><a href="/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime
+								Manager</span></a>
+					</li>
+					<li><a href="/IO_Coupler.html">
+							<i class="fa-solid fa-map"></i></i> <span>IO Coupler Mapping</span>
+						</a></li>
+					<li><a href="/Network.html">
+							<i class="fa-solid fa-cogs"></i></i> <span>Network Configuration</span>
+						</a></li>
+
+				</ul>
+
+
+				<p style="text-align:center; font-size:10px; color:black;">
+					© 2025 WinEnerji Inc. all rights reserved.
+				</p>
+
+
+
+			</nav>
+		</div>
+
+
+
+		<div id="content" style="margin-left: 220px; margin-top: 40px">
+			<h4>IO Coupler Mapping</h4>
+
+			<div class="scan_io_module"
+				style="border-radius: 10px; padding: 20px; margin-top: 30px; margin-left: 20px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); width: 430px; height: 130px;">
+				<h2 class="scan-title" style="font-size: 18px; margin-bottom: 15px;">Scan Devices</h2>
+
+				<form id="ioModule" style="display: flex; align-items: flex-end; gap: 15px; flex-wrap: inherit;">
+					<div >
+						<div id="progressContainer" class="progress-wrapper"
+							style="display: none; height: 5px; margin-bottom: 10px;">
+							<div class="progress-bar-background" style="height: 5px;">
+								<div id="progressBar" class="progress-bar-fill" style="height: 5px;"></div>
+							</div>
+						</div>
+
+						<button id="scanButton" class="scan-button">Scan</button>
+
+						<div style="display: flex;">Devices Found :
+							<div id="devicecount"></div>
+						</div>
+
+
+
+					</div>
+
+
+				</form>
+			</div>
+
+
+			<div class="col">
+				<div class="row">
+					<div class="card-container" style="margin-top: 10px;">
+						<div class="card" id="DeviceScanner" style="width: 1600px; height: 800px;">
+
+							<div class="card-body" style="padding: 0px; height: 735px;">
+
+
+								<div class="col-sm-6" style="justify-content: center;">
+									<div id="scanCountdown"><span id="countdown" style="display: none;"></span> </div>
+									<div class="row" id="deviceList"></div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+
+				</div>
+			</div>
+
+			<div id="editModal" class="modal">
+				<div class="modal-dialog">
+					<span class="close-button" id="closeModal">&times;</span>
+					<h2>Device Information</h2>
+					<div id="modalContent" class="modal-body">
+						<!-- Cihaz bilgisi burada gösterilecek -->
+					</div>
+					
+				</div>
+			</div>
+
+
+
+
+		</div>
+
+	</div>
+
+	<script>
+
+		window.addEventListener("DOMContentLoaded", () => {
+			const scanButton = document.getElementById("scanButton");
+			const progressContainer = document.getElementById("progressContainer");
+			const progressBar = document.getElementById("progressBar");
+
+			scanButton.addEventListener("click", async (e) => {
+				e.preventDefault();
+
+				// UI hazırlıkları
+				progressContainer.style.display = "block";
+				progressBar.style.width = "0%";
+				scanButton.disabled = true;
+				scanButton.classList.add("disabled");
+
+				// Progress simülasyonu (isteğe bağlı gerçek zamanlı ilerleme yoksa)
+				let progress = 0;
+				const progressInterval = setInterval(() => {
+					progress += 5;
+					if (progress <= 95) {
+						progressBar.style.width = `${progress}%`;
+					}
+				}, 150);
+
+				try {
+					// Gerçek tarama burada başlıyor
+					await getDeviceScanner();
+					progressBar.style.width = "100%"; // tamamlandı
+				} catch (err) {
+					console.error("Scan error:", err);
+					progressContainer.style.display = "none";
+				} finally {
+					clearInterval(progressInterval); // sayaç dursun
+					setTimeout(() => {
+						progressContainer.style.display = "none";
+						scanButton.disabled = false;
+						scanButton.classList.remove("disabled");
+					}, 1000);
+				}
+			});
+		});
+
+
+
+		const currentPath = window.location.pathname;
+		document.querySelectorAll(".sidebar ul li a").forEach(link => {
+
+			if (currentPath.includes(link.getAttribute("href"))) {
+				link.parentElement.classList.add("active");
+			}
+		});
+	</script>
+</body>
+
+</html>

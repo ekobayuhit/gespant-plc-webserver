@@ -1,12 +1,11 @@
 [Unit]
 Description=Gespant Controller Auto Start Web-Server
 Wants=network.target
-Before=codesyscontrol.service
 
 [Service]
 User=root
 WorkingDirectory=/home/Gespant
-ExecStart=/usr/bin/node /home/Gespant/folks_webserver_js/src/index.js
+ExecStart=/usr/bin/node /home/Gespant/gespant-plc-webserver/src/index.js
 # Tag things in the log
 SyslogIdentifier=GespantPLC-WebServer
 Restart=on-failure

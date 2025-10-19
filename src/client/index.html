@@ -5,7 +5,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- mobile first -->
 	<title>Gespant PLC Webserver</title>
-	<link rel="icon" type="image/x-icon" href="/public/img/Gespant_2.png">
+	<link rel="icon" type="image/x-icon" href="public/img/Gespant_2.png">
 
 	<script src="public/lib/jquery/1.11.3/jquery.min.js"></script>
 	<script type="text/javascript" src="client.js"></script>
@@ -18,20 +18,17 @@
 	<script src="public/lib/superfish/superfish.min.js"></script>
 	<script src="public/lib/wow/wow.min.js"></script>
 	<script src="public/js/folksplc.js"></script>
+	<script src="public/js/vue.global.js"></script>
 
-	<link rel="stylesheet" href="/public/css/styles.css">
-
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-	<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
-
-
+	<link rel="stylesheet" href="public/css/styles.css">
+	<link rel="stylesheet" href="public/css/allmin.css">
 </head>
 
 <body>
 	<div class="container">
 		<div class="sidebar-container">
 			<header>
-				<img src="/public/img/gespant_withoutlogo.png" alt="Logo">
+				<img src="public/img/gespant_withoutlogo.png" alt="Logo">
 			</header>
 
 			<nav class="sidebar" style="height:auto;">
@@ -39,17 +36,21 @@
 					<li><a href="/index.html">
 							<i class="fa-solid fa-house"></i> <span>Dashboard</span>
 						</a></li>
-					<li><a href="/public/js/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime
-                                Manager</span></a>
-                    </li>
-					<li><a href="/public/js/Network.html">
+					<li><a href="/Software.html"><i class="fa-solid fa-code"></i> <span>Runtime
+								Manager</span></a>
+					</li>
+					<li><a href="/IO_Coupler.html">
+							<i class="fa-solid fa-map"></i></i> <span>IO Coupler Mapping</span>
+						</a></li>
+					<li><a href="/Network.html">
 							<i class="fa-solid fa-cogs"></i></i> <span>Network Configuration</span>
 						</a></li>
+
 				</ul>
 
 
-				<p style="text-align:center; font-size:11px; color:black;">
-					© 2025 Gespant. All rights reserved.
+				<p style="text-align:center; font-size:10px; color:black;">
+					© 2025 WinEnerji Inc. all rights reserved.
 				</p>
 
 
@@ -91,6 +92,15 @@
 										<div class="col-sm-4">
 											<div>CPU Load : <b><a id="avg_cpu_load"> - </a>%</b></div>
 										</div>
+										<div class="col-sm-4">
+											
+											<div>Ram Usage : <b><a id="ram_usage"> - </a></b></div>
+										</div>
+										<div class="col-sm-4">
+											<div>Storage Usage : <b><a id="storage_usage"> - </a></b></div>
+										</div>
+
+
 									</div>
 								</div>
 							</div>

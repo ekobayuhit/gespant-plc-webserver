@@ -7,7 +7,6 @@ const router = express.Router()
 /**
  * GPIO
  */
-router.get("/gpio/read_gpio", GPIOController.read_gpio)
 
 /**
  * System Info

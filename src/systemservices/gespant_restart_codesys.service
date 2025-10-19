@@ -3,7 +3,7 @@ Description=Gespant Controller Auto start codesyscontrol when demo end
 Wants=network.target
 
 [Service]
-ExecStart=/usr/bin/python3 /home/Gespant/folks_webserver_js/src/systemservices/restart_codesys_svc.py
+ExecStart=/usr/bin/python3 /home/Gespant/gespant-plc-webserver/src/systemservices/restart_codesys_svc.py
 #Restart=on-failure
 #RestartSec=5s
 

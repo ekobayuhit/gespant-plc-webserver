@@ -9,8 +9,8 @@
   "keywords": [
     "template"
   ],
-  "author": "Folks Automation",
-  "license": "Copyright 2024 by Folks Automation",
+  "author": "Gespant",
+  "license": "Copyright 2025 by Gespant",
   "dependencies": {
     "@iiot2k/gpiox": "^2.1.4",
     "cors": "^2.8.5",

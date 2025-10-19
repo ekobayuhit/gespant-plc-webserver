@@ -7,9 +7,9 @@ User=root
 WorkingDirectory=/home/Gespant
 ExecStart=/usr/bin/sudo /usr/bin/node-red-pi
 # Tag things in the log
-SyslogIdentifier=Node-RED
-#Restart=on-failure
-#RestartSec=5s
+SyslogIdentifier=Gespant-NodeRED
+Restart=on-failure
+RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target

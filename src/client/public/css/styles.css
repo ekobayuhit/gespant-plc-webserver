@@ -151,9 +151,6 @@ h2 {
     height: 100%;
 }
 
-.card:hover {
-    transform: scale(1.02);
-}
 
 .card-header {
     background-color: #fff;

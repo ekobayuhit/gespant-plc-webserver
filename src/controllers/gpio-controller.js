@@ -6,17 +6,15 @@ const gpiox = require("@iiot2k/gpiox");//https://github.com/iiot2k/gpiox/blob/ma
 
 /*Gespant-Rpi-CM5*/
 //Input
-var MODE_PRG = 8 //GPIO8
-var RST_CONFIG = 9 //GPIO9
+var MODE_PRG = 8 //GPIO8 detect run and stop plc program
+var RST_CONFIG = 9 //GPIO9 reset network to default
+var In_Shutdown = 2 //GPIO2 detecting power failure
 
 //Output
-var LedSys = 25 //GPIO25
-var En_USB_Host = 5 //  GPIO5
-var En_USB_Hub = 4 //GPIO4
-var En_RS485_RIO = 6 //GPIO6
-var En_RS485_Ext = 7 //GPIO7
-var En_ETH2 = 2 //GPIO2
-var En_ETH3 = 3 //GPIO3
+var LedSys = 24 //GPIO24
+
+var ledSysTimer = null;
+var ledSysState = false;
 
 /* Move init output pin to config.txt */
 /**
@@ -27,14 +25,11 @@ var En_ETH3 = 3 //GPIO3
  */
 function init_gpio() {
     //INPUT
-    gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
-    gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
-    //OUTPUT
-    // gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
-    // gpiox.init_gpio(En_USB_Hub, gpiox.GPIO_MODE_OUTPUT, 1);
-    // gpiox.init_gpio(En_RS485_Ext, gpiox.GPIO_MODE_OUTPUT, 1);
-    // gpiox.init_gpio(En_RS485_RIO, gpiox.GPIO_MODE_OUTPUT, 1);
-    // gpiox.init_gpio(En_ETH2, gpiox.GPIO_MODE_OUTPUT, 1);
+    //gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
+    //gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
+    gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
+    gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
+    gpiox.init_gpio(In_Shutdown, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
 }
 
 function rdGPIO(pin) {
@@ -46,7 +41,7 @@ function wrGPIO(pin, value){
 }
 
 function chk_init_shutdown(){
-    //return gpiox.get_gpio(In_Shutdown)
+    return gpiox.get_gpio(In_Shutdown)
 }
 
 function chk_resetCfg(){
@@ -57,13 +52,8 @@ function chk_act_plcprg(){
     return gpiox.get_gpio(MODE_PRG)
 }
 
-function read_gpio(){
-
-}
-
 module.exports = {
     init_gpio,
-    read_gpio,
     chk_init_shutdown,
     chk_resetCfg,
     chk_act_plcprg,
