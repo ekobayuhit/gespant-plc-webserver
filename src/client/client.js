@@ -181,6 +181,12 @@ function prg_updateCurrentStatus(id, value) {
 	const hostname = window.location.hostname;
 
 	const services = {
+		[ID_PLC1_PRG]: {
+			statusEl: "codesys_prg_status"
+		},
+		[ID_DEMOPLC1_PRG]: {
+			statusEl: "codesys_demo_status"
+		},
 		[ID_PLC2_PRG]: {
 			statusEl: "openplc_prg_status",
 			linkEl: "link_openplc",
