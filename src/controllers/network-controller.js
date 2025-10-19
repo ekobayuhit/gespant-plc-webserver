@@ -427,9 +427,20 @@ const eth_get_macaddr = (req, res) => {
             eth.mac_addr[1] = stdout.toString()
             // console.log(`mac addr eth1: ${eth.mac_addr[1]}`)
             
-            return res.status(StatusCodes.OK).json({
-                success:  true,
-                data: eth,
+            exec('cat /sys/class/net/eth1/address', (error, stdout, stderr) => {
+                if (error) {
+                    // console.log(`error: ${error.message}`)
+                }
+                if (stderr) {
+                    // console.log(`stderr: ${stderr}`)
+                }
+                eth.mac_addr[2] = stdout.toString()
+                // console.log(`mac addr eth1: ${eth.mac_addr[1]}`)
+                
+                return res.status(StatusCodes.OK).json({
+                    success:  true,
+                    data: eth,
+                })
             })
         })
     })
