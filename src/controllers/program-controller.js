@@ -43,12 +43,6 @@ var enable_svc_nodered = 'systemctl enable gespant_nodered.service';
 var disable_svc_nodered = 'systemctl disable gespant_nodered.service';
 var start_svc_nodered = 'systemctl start gespant_nodered.service';
 var stop_svc_nodered = 'systemctl stop gespant_nodered.service';
-/* Service Grafana */
-var getStatus_svc_grafana = 'systemctl status grafana-server.service'
-var enable_svc_grafana = 'systemctl enable grafana-server.service'
-var disable_svc_grafana = 'systemctl disable grafana-server.service'
-var start_svc_grafana = 'systemctl start grafana-server.service'
-var stop_svc_grafana = 'systemctl stop grafana-server.service'
 
 var cmd_shutdown_device = 'shutdown -h now'
 
@@ -99,10 +93,7 @@ const get_program_status = (req, res) => {
     }else if(program_id == "nodered_get_status"){
 		cmd = getStatus_svc_nodered
 		get_status = 1
-	}else if(program_id == "grafana_get_status"){
-		cmd = getStatus_svc_grafana
-		get_status = 1
-	}	
+	}
 
 	if(get_status){
 		exec(cmd, (error, stdout, stderr) => {
@@ -185,6 +176,16 @@ const act_program = (req, res) =>{
 				if (stderr) { console.log(`stderr: ${stderr}`)}
 				//console.log(`stdout: ${stdout}`);
 			})
+			exec(enable_svc_codesys, (error, stdout, stderr) => {
+				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
+				if (stderr) { console.log(`stderr: ${stderr}`)}
+				// console.log(`stdout: ${stdout}`);
+			})
+			exec(start_svc_codesys, (error, stdout, stderr) => {
+				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
+				if (stderr) { console.log(`stderr: ${stderr}`)}
+				//console.log(`stdout: ${stdout}`);
+			})
 		}else{
 			exec(stop_svc_demo_codesys, (error, stdout, stderr) => {
 				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
@@ -248,34 +249,6 @@ const act_program = (req, res) =>{
 				//console.log(`stdout: ${stdout}`);
 			})
 			exec(disable_svc_nodered, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}
-    }
-	else if(program_id == "grafanaprg_act"){
-        if(val == 1){
-			// console.log("enable and start svc grafana");
-			//command line
-			exec(enable_svc_grafana, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_grafana, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}else{
-			// console.log("disable grafana");
-			exec(stop_svc_grafana, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_grafana, (error, stdout, stderr) => {
 				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
 				if (stderr) { console.log(`stderr: ${stderr}`)}
 				//console.log(`stdout: ${stdout}`);

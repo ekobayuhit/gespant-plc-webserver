@@ -8,7 +8,6 @@ const ID_DEMOPLC1_PRG = "DEMOCODESYS_PRG"
 const ID_PLC1_PRG = "CODESYS_PRG"
 const ID_PLC2_PRG = "OPENPLC_PRG"
 const ID_NODERED_PRG = "NODERED_PRG"
-const ID_GRAFANA_PRG = "GRAFANA_PRG"
 
 const ID_SET_ETH1 = "set_eth1_ip"
 const ID_SET_ETH2 = "set_eth2_ip"
@@ -158,8 +157,6 @@ function getPRGstate(id, callback) {
 		msgid = 'openplc_get_status'
 	} else if (id == ID_NODERED_PRG) {
 		msgid = 'nodered_get_status'
-	} else if (id == ID_GRAFANA_PRG) {
-		msgid = 'grafana_get_status'
 	}
 	//console.log(msgid)
 	$.post("/api/v1/program_status", { id: msgid }, function (res, status) { //send data to the server via HTTP POST
@@ -256,8 +253,6 @@ function prg_en_btnHandling(id, val) {
 		msg.id = 'openplcsprg_act'
 	} else if (id == ID_NODERED_PRG) {
 		msg.id = 'noderedprg_act'
-	} else if (id == ID_GRAFANA_PRG) {
-		msg.id = 'grafanaprg_act'
 	}
 
 	var usr_confirm
