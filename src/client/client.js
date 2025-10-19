@@ -2,8 +2,6 @@
  Copyright 2025 by Gespant
  */
 
-const page = window.location.pathname.split("/").pop().toLowerCase();
-
 var wifi_ap_list = {}
 var num_wifiap = 0
 const ID_DEMOPLC1_PRG = "DEMOCODESYS_PRG"
@@ -42,14 +40,15 @@ let timerCountdown = null;
 let timerInterval = 1000; // 1 second
 
 $(function main() { //wait for the page to be fully loaded
-	
+	const page = window.location.pathname.split("/").pop().toLowerCase();
+
 	if (page === "index.html") {
 		get_device_sn()
 		// getWebServerVersion()
 		timerHandler_dashboard = setInterval(getSystemParameter, 1000);
 	}
 
-	if (page === "Software.html") {
+	if (page === "software.html") {
 		getPRGstate(ID_PLC1_PRG, prg_updateCurrentStatus)
 		getPRGstate(ID_DEMOPLC1_PRG, prg_updateCurrentStatus)
 		getPRGstate(ID_PLC2_PRG, prg_updateCurrentStatus)
@@ -60,11 +59,10 @@ $(function main() { //wait for the page to be fully loaded
 			getPRGstate(ID_DEMOPLC1_PRG, prg_updateCurrentStatus)
 			getPRGstate(ID_PLC2_PRG, prg_updateCurrentStatus)
 			getPRGstate(ID_NODERED_PRG, prg_updateCurrentStatus)
-			// getPRGstate(ID_GRAFANA_PRG,prg_updateCurrentStatus)
 		}, 1000)
 	}
 	
-	if (page === "Network.html") {
+	if (page === "network.html") {
 		get_WiFi_Status()
 		wifi_getIP()
 		get_Eth_IP()
@@ -72,7 +70,7 @@ $(function main() { //wait for the page to be fully loaded
 		get_Eth_Bridge()
 	}
 
-	if(page == IO_Coupler.html){
+	if(page === "io_coupler.html"){
 		document.addEventListener("DOMContentLoaded", function () {
 			const modal = document.getElementById("editModal");
 			document.getElementById("closeModal").addEventListener("click", () => {
@@ -183,62 +181,65 @@ function getGPIO(callback) {
 }
 
 function prg_updateCurrentStatus(id, value) {
-	const codesys_prg_status = document.getElementById("codesys_prg_status")
-	const codesys_demo_status = document.getElementById("codesys_demo_status")
-	const openplc_link = document.getElementById("link_openplc")
-	const openplc_prg_status = document.getElementById("openplc_prg_status")
-	const node_red_link = document.getElementById("link_node_red")
-	const nodered_prg_status = document.getElementById("nodered_prg_status")
-	const grafana_link = document.getElementById("link_grafana")
-	const grafana_prg_status = document.getElementById("grafana_prg_status")
-	if (id == ID_PLC1_PRG) {
-		if (value == 1) {
-			if(codesys_prg_status) codesys_prg_status.innerHTML = "Running"
-		} else {
-			if(codesys_prg_status) codesys_prg_status.innerHTML = "Disabled"
-		}
-	} else if (id == ID_DEMOPLC1_PRG) {
-		if (value == 1) {
-			if(codesys_demo_status) codesys_demo_status.innerHTML = "Running"
-		} else {
-			if(codesys_demo_status) codesys_demo_status.innerHTML = "Disabled"
-		}
-	} else if (id == ID_PLC2_PRG) {
-		if (value == 1) {
-			if(openplc_link) {
-				var link_openplc = "http://" + window.location.host + ":8080"
-				openplc_link.innerHTML = link_openplc
-				openplc_link.port = "8080"
+	const hostname = window.location.hostname;
+
+	const services = {
+		[ID_PLC2_PRG]: {
+			statusEl: "openplc_prg_status",
+			linkEl: "link_openplc",
+			port: 8080,
+			path: "/" // change this to the real path you want the link to open
+		},
+		[ID_NODERED_PRG]: {
+			statusEl: "nodered_prg_status",
+			linkEl: "link_node_red",
+			port: 1880,
+			path: "/" // adjust as needed
+		},
+		// other services...
+	};
+
+	const svc = services[id];
+	if (!svc) return;
+
+	const statusEl = document.getElementById(svc.statusEl);
+	const linkEl = svc.linkEl ? document.getElementById(svc.linkEl) : null;
+	const isRunning = value === 1;
+
+	if (statusEl) statusEl.textContent = isRunning ? "Running" : "Disabled";
+
+	if (linkEl && svc.port != null) {
+		// build absolute URL robustly (handles leading/trailing slashes)
+		const base = `${window.location.protocol}//${hostname}:${svc.port}`;
+		// ensure path starts with '/'
+		const path = svc.path ? (svc.path.startsWith('/') ? svc.path : `/${svc.path}`) : '/';
+		const url = new URL(path, base).toString();
+
+		if (isRunning) {
+			// if element is an anchor, set href; otherwise open programmatically
+			if (linkEl.tagName && linkEl.tagName.toLowerCase() === 'a') {
+				linkEl.href = url;
+				linkEl.textContent = url;     // visible label
+				linkEl.target = "_blank";     // open in new tab
+				linkEl.rel = "noopener noreferrer";
+			} else {
+				// fallback for non-anchor elements: attach click handler that opens the URL
+				linkEl.textContent = url;
+				linkEl.style.cursor = "pointer";
+				linkEl.onclick = () => window.open(url, "_blank", "noopener");
 			}
-			if(openplc_prg_status) openplc_prg_status.innerHTML = "Running"
+			console.log(`${svc.linkEl} -> ${url}`);
 		} else {
-			if(openplc_link) openplc_link.innerHTML = ""
-			if(openplc_prg_status) openplc_prg_status.innerHTML = "Disabled"
-		}
-	} else if (id == ID_NODERED_PRG) {
-		if (value == 1) {
-			if(node_red_link){
-				var link_node_red = "http://" + window.location.host + ":1880"
-				node_red_link.innerHTML = link_node_red
-				node_red_link.port = "1880"
+			// clear
+			if (linkEl.tagName && linkEl.tagName.toLowerCase() === 'a') {
+				linkEl.removeAttribute('href');
+				linkEl.textContent = "";
+				linkEl.target = "";
+			} else {
+				linkEl.textContent = "";
+				linkEl.onclick = null;
+				linkEl.style.cursor = "";
 			}
-			if(nodered_prg_status) nodered_prg_status.innerHTML = "Running"
-		} else {
-			if(node_red_link) node_red_link.innerHTML = ""
-			if(nodered_prg_status) nodered_prg_status.innerHTML = "Disabled"
-		}
-	}
-	else if (id == ID_GRAFANA_PRG) {
-		if (value == 1) {
-			if(grafana_link){
-				var link_grafana = "http://" + window.location.host + ":3000"
-				grafana_link.innerHTML = link_grafana
-				grafana_link.port = "3000"
-			}
-			if(grafana_prg_status) grafana_prg_status.innerHTML = "Running"
-		} else {
-			if(grafana_link) grafana_link.innerHTML = ""
-			if(grafana_prg_status) grafana_prg_status.innerHTML = "Disabled"
 		}
 	}
 }
@@ -478,6 +479,9 @@ function get_Eth_Bridge() {
 	$.get("/api/v1/network/eth_brstatus", function (res, status) { // Send data to the server via HTTP GET
 		// console.log("get_Eth_Bridge")
 		// console.log(res)
+		const eth1_config = document.getElementById('eth1-config')
+		const eth2_config = document.getElementById('eth2-config')
+
 		const br0_status = document.getElementById('br0_status')
 		const br0_ipv4 = document.getElementById('br0_ipv4')
 		const br0_subnet = document.getElementById('br0_subnet')
@@ -485,9 +489,6 @@ function get_Eth_Bridge() {
 		// Check if the server response is successful
 		if (res.success === true && res.bridge.bridgeName === "br0") {
 			const bridgeStatus = res.bridge.status;  // Get bridge status from response
-
-			const eth1_config = document.getElementById('eth1-config')
-			const eth2_config = document.getElementById('eth2-config')
 			// If bridge is active, hide eth1 and eth2 configurations
 			if (bridgeStatus === 'UP') {
 				if(eth1_config) eth1_config.style.display = 'none';
@@ -502,8 +503,7 @@ function get_Eth_Bridge() {
 			if(br0_subnet) br0_subnet.innerHTML = res.bridge.subnet || '-';
 			if(br0_mac) br0_mac.innerHTML = res.bridge.macAddress || '-';
 		} else {
-			console.error("Failed to fetch bridge status or data");
-
+			// console.log("Failed to fetch bridge status or data");
 			if(eth1_config) eth1_config.style.display = 'block';
 			if(eth2_config) eth2_config.style.display = 'block';
 			// Update the bridge status
