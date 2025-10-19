@@ -160,6 +160,11 @@ const act_program = (req, res) =>{
 				if (stderr) { console.log(`stderr: ${stderr}`)}
 				//console.log(`stdout: ${stdout}`);
 			})
+			exec(restart_svc_event_codesys, (error, stdout, stderr) => {
+				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
+				if (stderr) { console.log(`stderr: ${stderr}`)}
+				//console.log(`stdout: ${stdout}`);
+			})
 		}
     } 
 	else if(program_id == "democodesysprg_act"){
@@ -182,6 +187,11 @@ const act_program = (req, res) =>{
 				// console.log(`stdout: ${stdout}`);
 			})
 			exec(start_svc_codesys, (error, stdout, stderr) => {
+				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
+				if (stderr) { console.log(`stderr: ${stderr}`)}
+				//console.log(`stdout: ${stdout}`);
+			})
+			exec(restart_svc_event_codesys, (error, stdout, stderr) => {
 				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
 				if (stderr) { console.log(`stderr: ${stderr}`)}
 				//console.log(`stdout: ${stdout}`);

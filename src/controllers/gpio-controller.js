@@ -11,10 +11,7 @@ var RST_CONFIG = 9 //GPIO9 reset network to default
 var In_Shutdown = 2 //GPIO2 detecting power failure
 
 //Output
-var LedSys = 24 //GPIO24
-
-var ledSysTimer = null;
-var ledSysState = false;
+// var LedSys = 24 //GPIO24
 
 /* Move init output pin to config.txt */
 /**
@@ -31,7 +28,7 @@ function init_gpio() {
     gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     //OUTPUT
-    gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
+    // gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
 }
 
 function rdGPIO(pin) {

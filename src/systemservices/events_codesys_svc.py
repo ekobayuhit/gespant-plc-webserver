@@ -230,7 +230,7 @@ class LedSys(threading.Thread):
 
 ## end of class LedSys
 
-led = LedSys(25)
+led = LedSys(24)
 
 # list of usefull events
 liEvents = {
@@ -259,7 +259,7 @@ def callbackfunction_start(componentid, eventid):
     print("Start event occured")
     led.clearLED()
     led.disable_blink()
-    led.set_blink_period(1)
+    led.set_blink_period(1.5)
     led.enabled_blink()
     led.run_blink()
 
@@ -281,6 +281,13 @@ def callbackfunction_wink(componentid, eventid):
     led.enabled_blink()
     led.run_blink()
 
+def os_blink():
+    led.clearLED()
+    led.disable_blink()
+    led.set_blink_period(0.5)
+    led.enabled_blink()
+    led.run_blink()
+
 def callbackfunction_statechanged(componentid, eventid, applicationName, applicationState):
     print("application: "+ str(applicationName) + "  State: "+ str(liStates.get(applicationState, "UNDEFINED")))
 
@@ -289,6 +296,8 @@ if __name__ == "__main__":
     while True:
      if(subprocess.call(['pgrep', 'codesyscontrol'],stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) == 0) :
        break
+     else :
+       os_blink()
     while True:
      if(os.path.exists('/var/run/codesysextension/events.sock') == True) :
        break
