@@ -19,9 +19,14 @@ const apiRoutes = require("./routes")
 
 const app = express()
 
-var flag_shutdown = 0
-var counter_rst = 0
 var prev_codesys_state = 1
+
+var flag_shutdown = false
+var flag_reset_network = false
+var hold_reset_btn_second = 5
+var wait_before_next_reset = hold_reset_btn_second
+var counter_rst = 0
+var counter_wait = 0
 
 app.use(cors({
   origin: '*'
@@ -65,20 +70,30 @@ function generateSelfSignedCertificate() {
 // };
 
 setInterval(() => {
-  if ((GPIOController.chk_init_shutdown() == 0) && (flag_shutdown == 0)) {
-     flag_shutdown = 1
-  //   // console.log("detect power outage")
+  // console.log("shutdown pin = " + GPIOController.chk_init_shutdown())
+  if ((GPIOController.chk_init_shutdown() == true) && (flag_shutdown == false)) {
+     flag_shutdown = true
+    //  console.log("detect power outage")
      ProgramController.cmd_shutdown()
   }
   //Checking resetcfg
-  if ((GPIOController.chk_resetCfg() == 0) && (counter_rst < 5)) {
-    counter_rst = counter_rst + 1
-    if (counter_rst >= 5) {//if holding rstcfg button for n seconds
+  // console.log("Reset pin = " + GPIOController.chk_resetCfg())
+  if((GPIOController.chk_resetCfg() == true) && (counter_rst < 5) && (!flag_reset_network)){
+    counter_rst = counter_rst + 1 
+    if(counter_rst >= hold_reset_btn_second){//if holding rstcfg button for n seconds
+      console.log("Reset network to default")
       NetworkController.eth_restore_default()
       counter_rst = 0
+      flag_reset_network = true
     }
-  } else if (GPIOController.chk_resetCfg() == 1) {
+  }else if((GPIOController.chk_resetCfg() == false) && (!flag_reset_network)){
     counter_rst = 0
+  }else if(flag_reset_network){
+    counter_wait = counter_wait + 1
+    if(counter_wait >= wait_before_next_reset){
+      counter_wait = 0
+      flag_reset_network = false
+    }
   }
 
   // Get the current state from the GPIOController

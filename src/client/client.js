@@ -1,7 +1,8 @@
 /**
- Jquery code for responsive UI and 
- server communication via AJAX
+ Copyright 2025 by Gespant
  */
+
+const page = window.location.pathname.split("/").pop().toLowerCase();
 
 var wifi_ap_list = {}
 var num_wifiap = 0
@@ -41,8 +42,7 @@ let timerCountdown = null;
 let timerInterval = 1000; // 1 second
 
 $(function main() { //wait for the page to be fully loaded
-	const page = window.location.pathname.split("/").pop().toLowerCase();
-
+	
 	if (page === "index.html") {
 		get_device_sn()
 		// getWebServerVersion()
@@ -70,6 +70,20 @@ $(function main() { //wait for the page to be fully loaded
 		get_Eth_IP()
 		get_Eth_MacAddr()
 		get_Eth_Bridge()
+	}
+
+	if(page == IO_Coupler.html){
+		document.addEventListener("DOMContentLoaded", function () {
+			const modal = document.getElementById("editModal");
+			document.getElementById("closeModal").addEventListener("click", () => {
+				modal.style.display = "none";
+			});
+			window.addEventListener("click", (event) => {
+				if (event.target === modal) {
+					modal.style.display = "none";
+				}
+			});
+		});
 	}
 
 	$(".btn_enable_br0").click(enable_eth_bridge)
@@ -210,7 +224,7 @@ function prg_updateCurrentStatus(id, value) {
 			}
 			if(nodered_prg_status) nodered_prg_status.innerHTML = "Running"
 		} else {
-			if(node_red_link) if(node_red_link).innerHTML = ""
+			if(node_red_link) node_red_link.innerHTML = ""
 			if(nodered_prg_status) nodered_prg_status.innerHTML = "Disabled"
 		}
 	}
@@ -914,23 +928,4 @@ function showEditModal(device) {
 
 	modal.style.display = "flex";
 }
-
-
-
-document.addEventListener("DOMContentLoaded", function () {
-	const modal = document.getElementById("editModal");
-
-	document.getElementById("closeModal").addEventListener("click", () => {
-		modal.style.display = "none";
-	});
-
-	
-
-	window.addEventListener("click", (event) => {
-		if (event.target === modal) {
-			modal.style.display = "none";
-		}
-	});
-});
-
 

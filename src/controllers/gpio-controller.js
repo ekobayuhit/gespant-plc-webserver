@@ -27,9 +27,11 @@ function init_gpio() {
     //INPUT
     //gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
     //gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
+    gpiox.init_gpio(In_Shutdown, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
-    gpiox.init_gpio(In_Shutdown, gpiox.GPIO_MODE_INPUT_PULLDOWN, 100);
+    //OUTPUT
+    gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
 }
 
 function rdGPIO(pin) {
