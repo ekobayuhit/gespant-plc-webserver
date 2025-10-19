@@ -172,7 +172,7 @@ setImmediate(function init() {
  * Troubleshoot Logs
  *  - Install Zip
  */
-const ZIP_PASSWORD = 'dbg-gespant123;
+const ZIP_PASSWORD = 'dbg-gespant123';
 /**
  * Helper: capture output of shell command to file
  */
