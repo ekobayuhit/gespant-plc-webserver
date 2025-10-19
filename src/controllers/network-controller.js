@@ -7,6 +7,9 @@ const path = require("path")
 const { exec } = require('child_process')
 const network = require("node-network-manager")
 
+const { promisify } = require("util");
+const execAsync = promisify(exec);
+
 // Base dir relative to this file
 const parentdir = path.resolve(__dirname, "../"); // go up from src/
 
@@ -347,7 +350,7 @@ const eth_set_ip = (req, res) => {
 }
 
 const eth_get_ip = (req, res) => {
-    exec('ip addr show', (error, stdout, stderr) => {
+    exec('ip -o -4 addr show', (error, stdout, stderr) => {
         if (error) {
             console.error('Error executing ip addr:', error);
             return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
@@ -360,39 +363,30 @@ const eth_get_ip = (req, res) => {
             console.error('Stderr from ip addr:', stderr);
         }
 
-        const target_eth = ['eth0', 'eth1', 'eth2'];
-        const eth = {
-            ip: {},
-            subnet: {},
-        };
+        // Only consider these interfaces
+        const targetEth = ['eth0', 'eth1', 'eth2'];
+        const eth = { ip: {}, subnet: {} };
 
-        const lines = stdout.split('\n');
-        let currentInterface = null;
+        // Initialize all target interfaces with null values
+        targetEth.forEach(iface => {
+            eth.ip[iface] = null;
+            eth.subnet[iface] = null;
+        });
 
-        lines.forEach((line) => {
-            line = line.trim(); // Remove leading/trailing spaces
+        const lines = stdout.split('\n').filter(Boolean);
 
-            // Detect interface names (e.g., eth0, eth1)
-            const ifaceMatch = line.match(/^\d+: (eth[01]):/);
-            if (ifaceMatch) {
-                currentInterface = ifaceMatch[1];
-            }
+        lines.forEach(line => {
+            // Example line format: "2: eth0    inet 192.168.1.101/24 ..."
+            const parts = line.trim().split(/\s+/);
+            const iface = parts[1];
+            const inetIndex = parts.indexOf('inet');
 
-            // Extract IPv4 addresses for the current interface
-            if (currentInterface && target_eth.includes(currentInterface)) {
-                if (line.startsWith('inet ')) {
-                    const parts = line.split(' ');
-                    const ipCidr = parts[1]; // Example: 192.168.1.101/24
-                    const [ip, cidr] = ipCidr.split('/');
-
-                    // Convert CIDR to subnet mask
-                    const subnet = cidrToSubnetMask(parseInt(cidr, 10));
-
-                    eth.ip[currentInterface] = ip;
-                    eth.subnet[currentInterface] = subnet;
-                    // console.log(eth)
-                    currentInterface = null; // Reset for next interface
-                }
+            // Only process target interfaces with inet
+            if (iface && targetEth.includes(iface) && inetIndex >= 0) {
+                const ipCidr = parts[inetIndex + 1]; // e.g., 192.168.1.101/24
+                const [ip, cidr] = ipCidr.split('/');
+                eth.ip[iface] = ip;
+                eth.subnet[iface] = cidrToSubnetMask(parseInt(cidr, 10));
             }
         });
 
@@ -403,48 +397,28 @@ const eth_get_ip = (req, res) => {
     });
 };
 
-const eth_get_macaddr = (req, res) => {
-    var eth = {
-        mac_addr : {},
+const eth_get_macaddr = async (req, res) => {
+    const eth = { mac_addr: {} };
+    const interfaces = ["eth0", "eth1", "eth2"];
+
+    try {
+        for (let i = 0; i < interfaces.length; i++) {
+            const { stdout } = await execAsync(`cat /sys/class/net/${interfaces[i]}/address`);
+            eth.mac_addr[i] = stdout.toString().trim();
+        }
+
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            data: eth,
+        });
+    } catch (error) {
+        console.error("Error reading MAC addresses:", error);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: "Failed to read MAC addresses",
+        });
     }
-    exec('cat /sys/class/net/eth0/address', (error, stdout, stderr) => {
-        if (error) {
-            // console.log(`error: ${error.message}`)
-        }
-        if (stderr) {
-            // console.log(`stderr: ${stderr}`)
-        }
-        eth.mac_addr[0] = stdout
-        // console.log(`mac addr eth0: ${eth.mac_addr[0]}`)
-        
-        exec('cat /sys/class/net/eth1/address', (error, stdout, stderr) => {
-            if (error) {
-                // console.log(`error: ${error.message}`)
-            }
-            if (stderr) {
-                // console.log(`stderr: ${stderr}`)
-            }
-            eth.mac_addr[1] = stdout.toString()
-            // console.log(`mac addr eth1: ${eth.mac_addr[1]}`)
-            
-            exec('cat /sys/class/net/eth2/address', (error, stdout, stderr) => {
-                if (error) {
-                    // console.log(`error: ${error.message}`)
-                }
-                if (stderr) {
-                    // console.log(`stderr: ${stderr}`)
-                }
-                eth.mac_addr[2] = stdout.toString()
-                // console.log(`mac addr eth1: ${eth.mac_addr[1]}`)
-                
-                return res.status(StatusCodes.OK).json({
-                    success:  true,
-                    data: eth,
-                })
-            })
-        })
-    })
-}
+};
 
 function eth_restore_default(){
     exec(command_eth_restore_default, (error, stdout, stderr) => {

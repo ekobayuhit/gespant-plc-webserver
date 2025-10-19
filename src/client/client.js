@@ -520,7 +520,7 @@ function get_Eth_IP() {
 	$.get("/api/v1/network/eth_getIP", function (res, status) { //send data to the server via HTTP POST
 		//console.log(res)
 		if (res.success == true) { //if server responds ok
-			// console.log(res.data)
+			console.log(res.data)
 			const eth1_ipv4 = document.getElementById("eth1_ipv4");
 			const eth2_ipv4 = document.getElementById("eth2_ipv4");
 			const eth1_subnet = document.getElementById("eth1_subnet");
