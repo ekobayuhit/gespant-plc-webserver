@@ -1,0 +1,13 @@
+[Unit]
+Description=Setup Gespant USB CAN
+DefaultDependencies=no
+After=systemd-udevd.service
+Before=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/Gespant/gespant-plc-webserver/src/systemservices/init_usb_can.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=network.target
