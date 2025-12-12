@@ -596,12 +596,16 @@ const eth_disable_bridge = (req, res) => {
     exec('brctl show', (error, stdout, stderr) => {
         if (error) {
             console.error(`Error: ${error.message}`);
-            return res.status(500).json({ success: false, message: `Error: ${error.message}` });
+            if(res){
+                return res.status(500).json({ success: false, message: `Error: ${error.message}` });
+            }
         }
 
         if (stderr) {
             console.error(`stderr: ${stderr}`);
-            return res.status(500).json({ success: false, message: `stderr: ${stderr}` });
+            if(res){
+                return res.status(500).json({ success: false, message: `stderr: ${stderr}` });
+            }
         }
 
         // Check if 'br0' exists in the output of 'brctl show'
@@ -625,18 +629,22 @@ const eth_disable_bridge = (req, res) => {
 
                 // Return success if the command executes properly
                 console.log(`stdout: ${disableStdout}`);
-                res.status(200).json({
-                    success: true,
-                    message: `Successfully disabled the bridge 'br0'`,
-                });
+                if(res){
+                    res.status(200).json({
+                        success: true,
+                        message: `Successfully disabled the bridge 'br0'`,
+                    });
+                }
             });
         } else {
             // If bridge 'br0' doesn't exist or isn't up
             console.log("Bridge 'br0' not found, cannot disable.");
-            res.status(400).json({
-                success: false,
-                message: "Bridge 'br0' is not available or active. Cannot disable.",
-            });
+            if(res){
+                res.status(400).json({
+                    success: false,
+                    message: "Bridge 'br0' is not available or active. Cannot disable.",
+                });
+            }
         }
     });
 };

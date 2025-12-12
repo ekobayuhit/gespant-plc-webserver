@@ -6,11 +6,15 @@ const gpiox = require("@iiot2k/gpiox");//https://github.com/iiot2k/gpiox/blob/ma
 
 /*Gespant-Rpi-CM5*/
 //Input
-var MODE_PRG = 8 //GPIO8 detect run and stop plc program
-var RST_CONFIG = 9 //GPIO9 reset network to default
-var In_Shutdown = 2 //GPIO2 detecting power failure
+var MODE_PRG = 8        //GPIO8 detect run and stop plc program
+var RST_CONFIG = 9      //GPIO9 reset network to default
+var In_Shutdown = 2     //GPIO2 detecting power failure
 
 //Output
+var EN_USB_ETH3 = 3         //GPIO3 enable signal for eth3
+var EN_USB_RIO_CAN = 6      //GPIO6 enable signal for RIO-CAN
+var EN_USB_RS485_EXT = 7    //GPIO6 enable signal for External RS485
+var EN_USB_HOST = 10        //GPIO10 enable signal for USB Host
 // var LedSys = 24 //GPIO24
 
 /* Move init output pin to config.txt */
@@ -28,6 +32,9 @@ function init_gpio() {
     gpiox.init_gpio(MODE_PRG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     gpiox.init_gpio(RST_CONFIG, gpiox.GPIO_MODE_INPUT_PULLUP, 100);
     //OUTPUT
+    gpiox.init_gpio(EN_USB_ETH3, gpiox.GPIO_MODE_OUTPUT, 1);
+    gpiox.init_gpio(EN_USB_HOST, gpiox.GPIO_MODE_OUTPUT, 1);
+    gpiox.init_gpio(EN_USB_RIO_CAN, gpiox.GPIO_MODE_OUTPUT, 1);
     // gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
 }
 

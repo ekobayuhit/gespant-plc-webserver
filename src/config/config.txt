@@ -64,12 +64,12 @@ gpio=23=op,dh
 # Set Led_Run to be output
 gpio=24=op,dh
 # Set Enable Pin for Ext.RS485
-gpio=7=op,dh
-# Set Enable Pin for RIO RS485
-gpio=6=op,dh
+gpio=7=op,dl
+# Set Enable Pin for RIO-CAN
+gpio=6=op,dl
 # Set Enable Pin for ETH 3 PRG
-gpio=3=op,dh
+gpio=3=op,dl
 # Set Enable Pin for USB Host
-gpio=10=op,dh
+gpio=10=op,dl
 # Set Enable Pin for LCD_EN
 gpio=11=op,dh

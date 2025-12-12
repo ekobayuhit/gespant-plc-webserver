@@ -2,12 +2,13 @@ const { StatusCodes } = require("http-status-codes");
 
 var fs = require('fs') //module to handle the file system
 const path = require('path')
+const { exec } = require("child_process");
+const util = require("util");
+const execAsync = util.promisify(exec);
+const { execSync } = require("child_process");
 
 /* configuration */
 var master_pass = "Gespant123"
-
-const { exec } = require("child_process")
-const { execSync } = require("child_process")
 
 /**
  * Reference : https://content.helpme-codesys.com/en/CODESYS%20Control/_rtsl_extension_start_stop_switch.html
@@ -15,34 +16,15 @@ const { execSync } = require("child_process")
  * After that we can write RUN or STOP in the file '/var/opt/codesysextension/runstop.switch'
  */
 var runswitchplc = '/var/opt/codesysextension/runstop.switch'
-var restart_svc_event_codesys = 'systemctl restart gespant_events_codesys.service'
+
 /* Service Codesys Runtime */
-var getStatus_svc_codesys = 'systemctl status codesyscontrol.service'
-var enable_svc_codesys = 'systemctl enable codesyscontrol.service'
-var disable_svc_codesys = 'systemctl disable codesyscontrol.service'
-// var start_svc_codesys = '/etc/init.d/codesyscontrol start'
-// var stop_svc_codesys = '/etc/init.d/codesyscontrol stop'
-var start_svc_codesys = 'systemctl start codesyscontrol.service'
-var stop_svc_codesys = 'systemctl stop codesyscontrol.service'
-var restart_svc_codesys = 'systemctl restart codesyscontrol.service'
+var svc_codesys = 'codesyscontrol.service'
 /* Service Demo Codesys Restart */
-var getStatus_svc_demo_codesys = 'systemctl status gespant_restart_codesys.service'
-var enable_svc_demo_codesys = 'systemctl enable gespant_restart_codesys.service'
-var disable_svc_demo_codesys = 'systemctl disable gespant_restart_codesys.service'
-var start_svc_demo_codesys = 'systemctl start gespant_restart_codesys.service'
-var stop_svc_demo_codesys = 'systemctl stop gespant_restart_codesys.service'
+var svc_demo_codesys = 'gespant_restart_codesys.service'
 /* Service OpenPLC Runtime */
-var getStatus_svc_openplc = 'systemctl status openplc.service'
-var enable_svc_openplc = 'systemctl enable openplc.service'
-var disable_svc_openplc = 'systemctl disable openplc.service'
-var start_svc_openplc = 'systemctl start openplc.service'
-var stop_svc_openplc = 'systemctl stop openplc.service'
+var svc_openplc = 'openplc.service'
 /* Service Node-Red */
-var getStatus_svc_nodered = 'systemctl status gespant_nodered.service';
-var enable_svc_nodered = 'systemctl enable gespant_nodered.service';
-var disable_svc_nodered = 'systemctl disable gespant_nodered.service';
-var start_svc_nodered = 'systemctl start gespant_nodered.service';
-var stop_svc_nodered = 'systemctl stop gespant_nodered.service';
+var svc_nodered = 'gespant_nodered.service'
 
 var cmd_shutdown_device = 'shutdown -h now'
 
@@ -55,221 +37,164 @@ function cmd_shutdown(){
 	})
 }
 
-function get_codesys_svc_state() {
-    const specificWords = ["Active: active (running)", "Active: active (exited)"];
-    const cmd = getStatus_svc_codesys;  // Ensure this variable is defined elsewhere
-    let program_status = 0;
+const get_codesys_svc_state = () => {
+    const serviceName = svc_codesys;
 
     try {
-        // Execute the command synchronously
-        const stdout = execSync(cmd).toString();  // Convert Buffer to string
-        if (specificWords.some(word => stdout.includes(word))) {
-            program_status = 1;
-        }
+        const cmd = `systemctl show -p ActiveState ${serviceName}`;
+        const output = execSync(cmd, { encoding: "utf8" });
+
+        // Parse systemctl output into key-value pairs
+        const status = {};
+        output.split("\n").filter(Boolean).forEach(line => {
+            const [key, value] = line.split("=");
+            if (key && value) status[key] = value;
+        });
+
+		// console.log("Codesys ActiveState =", status.ActiveState);
+		// Return true if service is active
+        return status.ActiveState === "active";
+
     } catch (error) {
-        console.log(`Error: ${error.message}`);
-        program_status = 0;  // Default to 0 if error occurs
+		console.error("Error getting Codesys service state:", error.message);
+        return false;
     }
-
-    return program_status;
-}
-
-const get_program_status = (req, res) => {
-    var program_id = req.body.id;
-	const specificWord = ["Active: active (running)", "Active: active (exited)"];
-	var cmd = ""
-	var program_status = get_status = 0
-
-	// console.log(program_id)
-    if(program_id == "codesys_get_status"){
-		cmd = getStatus_svc_codesys
-		get_status = 1
-    }else if(program_id == "codesysdemo_get_status"){
-		cmd = getStatus_svc_demo_codesys
-		get_status = 1
-    }else if(program_id == "openplc_get_status"){
-		cmd = getStatus_svc_openplc
-		get_status = 1
-    }else if(program_id == "nodered_get_status"){
-		cmd = getStatus_svc_nodered
-		get_status = 1
-	}
-
-	if(get_status){
-		exec(cmd, (error, stdout, stderr) => {
-			// if (error) { console.log(`error: ${error.message}`); }
-			// if (stderr) { console.log(`stderr: ${stderr}`);}
-			//console.log(`stdout: ${stdout}`);					
-			if ( (stdout.indexOf(specificWord[0]) !== -1) || (stdout.indexOf(specificWord[1]) !== -1) ) 
-			{
-				//console.log(`The string contains the word "${specificWord}".`);
-				program_status = 1
-			}
-			return res.status(StatusCodes.OK).json({
-				success: true,
-				data: program_status,
-			});
-		});
-	}
-
 };
 
-const act_program = (req, res) =>{
-    var program_id = req.body.id, val = req.body.value
-	var act_status = 1
+const get_program_status = async (req, res) => {
+    const programId = req.body.id;
 
-    if(program_id == "codesysprg_act"){
-		if(val == 1){
-			// console.log("enable and start svc codesys runtime");
-			exec(enable_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				// console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(restart_svc_event_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			Act_CodesysPLCPRG(1)
-		}else{
-			Act_CodesysPLCPRG(0)
-			exec(stop_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			//disable codesys demo
-			exec(stop_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(restart_svc_event_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}
-    } 
-	else if(program_id == "democodesysprg_act"){
-		if(val == 1){
-			console.log("enable and start svc demo codesys runtime");
-			//command line
-			exec(enable_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				// console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(enable_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				// console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(restart_svc_event_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0; }
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}else{
-			exec(stop_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_demo_codesys, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}
-    }
-	else if(program_id == "openplcsprg_act"){
-		if(val == 1){
-			// console.log("enable and start svc openplc runtime");
-			//command line
-			exec(enable_svc_openplc, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_openplc, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}else{
-			// console.log("disable openplc runtime");
-			exec(stop_svc_openplc, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_openplc, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}
-    }
-	else if(program_id == "noderedprg_act"){
-		if(val == 1){
-			// console.log("enable and start svc nodered");
-			//command line
-			exec(enable_svc_nodered, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(start_svc_nodered, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}else{
-			// console.log("disable nodered");
-			exec(stop_svc_nodered, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-			exec(disable_svc_nodered, (error, stdout, stderr) => {
-				if (error) { console.log(`error: ${error.message}`); act_status = 0;}
-				if (stderr) { console.log(`stderr: ${stderr}`)}
-				//console.log(`stdout: ${stdout}`);
-			})
-		}
+    // Map program IDs to systemctl service names
+    const serviceMap = {
+        "codesys_get_status": svc_codesys,
+        "codesysdemo_get_status": svc_demo_codesys,
+        "openplc_get_status": svc_openplc,
+        "nodered_get_status": svc_nodered,
+    };
+
+    const serviceName = serviceMap[programId];
+
+    if (!serviceName) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: `Unknown program ID: ${programId}`,
+        });
     }
 
-    return res.status(StatusCodes.OK).json({
-        success: true,
-        data: act_status,
-    })
+    try {
+        const cmd = `systemctl show -p ActiveState,SubState,ActiveEnterTimestamp,InactiveEnterTimestamp ${serviceName}`;
+        const { stdout, stderr } = await execAsync(cmd);
+
+        if (stderr) {
+            console.warn(`Warning checking status for ${serviceName}: ${stderr}`);
+        }
+
+        // Parse systemctl output into key-value pairs
+        const status = {};
+        stdout.split("\n").filter(Boolean).forEach(line => {
+            const [key, value] = line.split("=");
+            if (key && value) status[key] = value;
+        });
+
+        // Determine "since" timestamp depending on active state
+        let since = "unknown";
+        if (status.ActiveState === "active") {
+            since = status.ActiveEnterTimestamp || "unknown";
+        } else if (status.ActiveState === "inactive") {
+            since = status.InactiveEnterTimestamp || "unknown";
+        }
+
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            data: {
+                activeState: status.ActiveState || "unknown",
+                subState: status.SubState || "unknown",
+                since: since,
+            },
+        });
+    } catch (error) {
+        console.error(`Error getting status for ${serviceName}:`, error.message);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: `Failed to get status for ${programId}`,
+        });
+    }
+};
+
+const act_program = async (req, res) => {
+    const programId = req.body.id;
+    const val = Number(req.body.value);
+    let act_status = 1;
+    let message = "";
+
+    const serviceMap = {
+        "codesysprg_act": svc_codesys,
+        "democodesysprg_act": svc_demo_codesys,
+        "openplcsprg_act": svc_openplc,
+        "noderedprg_act": svc_nodered,
+    };
+
+    const serviceName = serviceMap[programId];
+    if (!serviceName) {
+        return res.status(StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: `Unknown program ID: ${programId}`,
+        });
+    }
+
+    // Wrap exec in a Promise so we can await
+    const execCommand = (cmd) => {
+        return new Promise((resolve, reject) => {
+            exec(cmd, (error, stdout, stderr) => {
+                if (error) {
+                    console.error(`error: ${error.message}`);
+                    act_status = 0;
+                    return reject(error);
+                }
+                if (stderr) {
+                    console.warn(`stderr: ${stderr}`);
+                }
+                resolve(stdout.trim());
+            });
+        });
+    };
+
+    try {
+        if (val === 0) {
+			message  = await execCommand(`systemctl stop ${serviceName}`);
+			message += "\n" + await execCommand(`systemctl disable ${serviceName}`);
+
+			if (programId === "codesysprg_act") {
+				message += "\n" + await execCommand(`systemctl stop ${svc_demo_codesys}`);
+				message += "\n" + await execCommand(`systemctl disable ${svc_demo_codesys}`);
+			}
+		} else if (val === 1) {
+            message = await execCommand(`systemctl enable ${serviceName}`);
+			message += "\n" + await execCommand(`systemctl restart ${serviceName}`);
+
+            if (programId === "democodesysprg_act") {
+                message += "\n" + await execCommand(`systemctl enable ${svc_codesys}`);
+				message += "\n" + await execCommand(`systemctl restart ${svc_codesys}`);
+            }
+        } else {
+            return res.status(StatusCodes.BAD_REQUEST).json({
+                success: false,
+                message: `Invalid value: ${val}`,
+            });
+        }
+
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            data: act_status,
+            message: message || `Success ${serviceName}`,
+        });
+    } catch (err) {
+        console.error("Unexpected error in act_program:", err);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: `Failed to execute program action: ${err.message}`,
+        });
+    }
 };
 
 const confirm_pass = (req, res) => {
@@ -287,39 +212,34 @@ const confirm_pass = (req, res) => {
     })
 }
 
-function Act_CodesysPLCPRG(val){
-	// var en_runswitchplc = '/var/run/codesysextension/runstop.switch'
-	const directoryPath = '/var/run/codesysextension' // Change to your desired path
-	const filePath = path.join(directoryPath, 'runstop.switch') // File inside the directory
-	// console.log(filePath)
-	try {
-		// Create the directory if it doesn't exist
-		fs.mkdirSync(directoryPath, { recursive: true })
+function StopSwitch_CodesysPLCPRG(val){
+	// Force val to be boolean only
+    const stop_switch = val === true || val === 1 || val === "1";
 
-		// Check if en_runswitchplc is accessible
-		fs.access(filePath, fs.F_OK, function (err) {
-			if (err) {
-				try {
-					// If not accessible, create or clear the file
-					fs.writeFileSync(filePath, '')
-				} catch (err) {
-					// Handle error if writeFileSync fails
-					console.error("Error accessing or writing to en_runswitchplc:", err);
-					return;
-				}
-			}
-		})
+	const directoryPath = '/var/run/codesysextension';
+    const filePath = path.join(directoryPath, 'runstop.switch');
+	// console.log(filePath)
+
+	try {
+		// Create directory
+        fs.mkdirSync(directoryPath, { recursive: true });
+
+		// Ensure file exists
+        if (!fs.existsSync(filePath)) {
+            fs.writeFileSync(filePath, '');
+        }
 	} catch (error) {
 		console.error('Error creating directory or file:', error)
+		return;
 	}	
 	
 	//Start-Stop Codesys Runtime
-	if(val == 1){
-		// console.log("Run switch Codesys")
-		fs.writeFile(runswitchplc , 'RUN', (err) => { if (err) throw err; })
-	}else{
+	if(stop_switch){
 		// console.log("Stop switch Codesys")
 		fs.writeFile(runswitchplc , 'STOP', (err) => { if (err) throw err; })
+	}else{
+		// console.log("Run switch Codesys")
+		fs.writeFile(runswitchplc , 'RUN', (err) => { if (err) throw err; })	
 	}
 }
 
@@ -328,6 +248,6 @@ module.exports = {
     act_program,
 	confirm_pass,
 	cmd_shutdown,
-	Act_CodesysPLCPRG,
+	StopSwitch_CodesysPLCPRG,
 	get_codesys_svc_state,
 }

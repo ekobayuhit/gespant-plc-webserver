@@ -177,74 +177,48 @@ function getGPIO(callback) {
 	}, "json") //server response shuld be in JSON encoded format
 }
 
-function prg_updateCurrentStatus(id, value) {
-	const hostname = window.location.hostname;
+function prg_updateCurrentStatus(id, status) {
+    // status = { activeState: "active", subState: "running", since: "..." }
+    let stateText = "Unknown";
 
-	const services = {
-		[ID_PLC1_PRG]: {
-			statusEl: "codesys_prg_status"
-		},
-		[ID_DEMOPLC1_PRG]: {
-			statusEl: "codesys_demo_status"
-		},
-		[ID_PLC2_PRG]: {
-			statusEl: "openplc_prg_status",
-			linkEl: "link_openplc",
-			port: 8080,
-			path: "/" // change this to the real path you want the link to open
-		},
-		[ID_NODERED_PRG]: {
-			statusEl: "nodered_prg_status",
-			linkEl: "link_node_red",
-			port: 1880,
-			path: "/" // adjust as needed
-		},
-		// other services...
-	};
+    if (!status || !status.activeState) {
+        stateText = "Unknown";
+    } else if (status.activeState === "active") {
+        stateText = status.subState === "running" ? "Running" : "Exited";
+        // if (status.since) stateText += ` (Since ${status.since})`;
+    } else if (status.activeState === "inactive") {
+        stateText = "Disabled";
+    } else if (status.activeState === "failed") {
+        stateText = "Disabled";
+    }
 
-	const svc = services[id];
-	if (!svc) return;
+    const updateElement = (elemId, linkPort) => {
+        const elem = document.getElementById(elemId);
+        if (linkPort) {
+            const url = status.activeState === "active" ? `http://${window.location.hostname}:${linkPort}` : "";
+            elem.innerHTML = url;
+            elem.href = url;
+        }
+    };
 
-	const statusEl = document.getElementById(svc.statusEl);
-	const linkEl = svc.linkEl ? document.getElementById(svc.linkEl) : null;
-	const isRunning = value === 1;
-
-	if (statusEl) statusEl.textContent = isRunning ? "Running" : "Disabled";
-
-	if (linkEl && svc.port != null) {
-		// build absolute URL robustly (handles leading/trailing slashes)
-		const base = `${window.location.protocol}//${hostname}:${svc.port}`;
-		// ensure path starts with '/'
-		const path = svc.path ? (svc.path.startsWith('/') ? svc.path : `/${svc.path}`) : '/';
-		const url = new URL(path, base).toString();
-
-		if (isRunning) {
-			// if element is an anchor, set href; otherwise open programmatically
-			if (linkEl.tagName && linkEl.tagName.toLowerCase() === 'a') {
-				linkEl.href = url;
-				linkEl.textContent = url;     // visible label
-				linkEl.target = "_blank";     // open in new tab
-				linkEl.rel = "noopener noreferrer";
-			} else {
-				// fallback for non-anchor elements: attach click handler that opens the URL
-				linkEl.textContent = url;
-				linkEl.style.cursor = "pointer";
-				linkEl.onclick = () => window.open(url, "_blank", "noopener");
-			}
-			// console.log(`${svc.linkEl} -> ${url}`);
-		} else {
-			// clear
-			if (linkEl.tagName && linkEl.tagName.toLowerCase() === 'a') {
-				linkEl.removeAttribute('href');
-				linkEl.textContent = "";
-				linkEl.target = "";
-			} else {
-				linkEl.textContent = "";
-				linkEl.onclick = null;
-				linkEl.style.cursor = "";
-			}
-		}
-	}
+    switch (id) {
+        case ID_PLC1_PRG:
+            document.getElementById("codesys_prg_status").innerHTML = stateText;
+            break;
+        case ID_DEMOPLC1_PRG:
+            document.getElementById("codesys_demo_status").innerHTML = stateText;
+            break;
+        case ID_PLC2_PRG:
+            document.getElementById("openplc_prg_status").innerHTML = stateText;
+            updateElement("link_openplc", 8080);
+            break;
+        case ID_NODERED_PRG:
+            document.getElementById("nodered_prg_status").innerHTML = stateText;
+            updateElement("link_node_red", 1880);
+            break;
+        default:
+            console.warn("Unknown program ID:", id);
+    }
 }
 
 function prg_en_btnHandling(id, val) {

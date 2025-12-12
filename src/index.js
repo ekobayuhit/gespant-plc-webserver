@@ -8,7 +8,7 @@ const fs = require('fs');
 const fsExtra = require('fs-extra');
 const path = require('path');
 const { execSync } = require('child_process');
-const exec = require('child_process').exec;
+const { exec } = require('child_process');
 
 const GPIOController = require("./controllers/gpio-controller")
 const SystemController = require("./controllers/systeminfo-controller")
@@ -20,7 +20,7 @@ const apiRoutes = require("./routes")
 
 const app = express()
 
-var prev_codesys_state = 1
+let prev_codesys_state = -1
 
 var flag_shutdown = false
 var flag_reset_network = false
@@ -70,6 +70,39 @@ function generateSelfSignedCertificate() {
 //   cert: certificate,
 // };
 
+function check_can0_and_init() {
+    exec("ip link show can0", (error, stdout, stderr) => {
+        // CAN interface doesn't exist at all → run init script
+        if (error || !stdout.includes("can0")) {
+            console.warn("can0 not found. Initializing USB CAN interface...");
+            const scriptPath = path.join(__dirname, "systemservices/init_usb_can.sh");
+            exec(`sudo ${scriptPath}`, (err, out, errOut) => {
+                if (err) {
+                    console.error("Failed to initialize USB CAN:", err.message);
+                    return;
+                }
+                console.log("USB CAN initialization script executed.");
+            });
+            return;
+        }
+
+        // CAN interface exists → check if DOWN
+        if (stdout.includes("state DOWN")) {
+            console.warn("can0 is DOWN. Bringing it UP...");
+            exec("sudo ip link set can0 up", (err) => {
+                if (err) {
+                    console.error("Failed to bring can0 up:", err.message);
+                    return;
+                }
+                console.log("can0 is now UP.");
+            });
+            return;
+        }
+        console.log("can0 is available and UP.");
+    });
+}
+
+
 setInterval(() => {
   // console.log("shutdown pin = " + GPIOController.chk_init_shutdown())
   if ((GPIOController.chk_init_shutdown() == true) && (flag_shutdown == false)) {
@@ -82,7 +115,7 @@ setInterval(() => {
   if((GPIOController.chk_resetCfg() == true) && (counter_rst < 5) && (!flag_reset_network)){
     counter_rst = counter_rst + 1 
     if(counter_rst >= hold_reset_btn_second){//if holding rstcfg button for n seconds
-      console.log("Reset network to default")
+      // console.log("Reset network to default")
       NetworkController.eth_restore_default()
       counter_rst = 0
       flag_reset_network = true
@@ -99,28 +132,23 @@ setInterval(() => {
 
   // Get the current state from the GPIOController
   let runswitch = GPIOController.chk_act_plcprg()
-  // Log the previous and current states
   // console.log("runswitch:", JSON.stringify(runswitch));
-  // console.log("prev_codesys_state:", JSON.stringify(prev_codesys_state));
-  // Check if the state has changed
-  if (runswitch != prev_codesys_state) {
+  if (runswitch !== prev_codesys_state) {
     // Get the current Codesys service status
-    let codesys_svc_status = ProgramController.get_codesys_svc_state()
-    // console.log("Codesys service status = " + codesys_svc_status)
-
+    const codesys_svc_status = ProgramController.get_codesys_svc_state();
+    // console.log("Read Codesys service status =", codesys_svc_status);
     // If Codesys service is active (status = 1), act on the new state
-    if (codesys_svc_status == 1) {
-      // console.log("Act_CodesysPLCPRG")
-      ProgramController.Act_CodesysPLCPRG(runswitch)
+    if (codesys_svc_status === true) {
+        ProgramController.StopSwitch_CodesysPLCPRG(runswitch);
     }
-    // Update prev_codesys_state to the current state
-    prev_codesys_state = runswitch
+    // Update previous state
+    prev_codesys_state = runswitch;
   }
 }, 1000)
 
 setImmediate(function init() {
   GPIOController.init_gpio();
-  ProgramController.Act_CodesysPLCPRG(prev_codesys_state); // Force Codesys in RUN state
+  check_can0_and_init();
   // SystemController.activate_web_server_upgrade();
 
   // Array of target Ethernet interfaces
