@@ -421,6 +421,7 @@ const eth_get_macaddr = async (req, res) => {
 };
 
 function eth_restore_default(){
+    // console.log(`eth_restore_default called`)
     exec(command_eth_restore_default, (error, stdout, stderr) => {
         if (error) {
             // console.log(`error: ${error.message}`)
@@ -430,14 +431,14 @@ function eth_restore_default(){
         }
         fs.readFile('/etc/network/interfaces', 'utf8', function (err, netdata) {
             if (err) {
-                console.log("Error reading /etc/network/interfaces:", err);
+                console.error("Error reading /etc/network/interfaces:", err);
                 return;
             }
             // Convert DOS line endings (\r\n) to Unix line endings (\n)
             var unixData = netdata.replace(/\r\n/g, '\n');
             fs.writeFile('/etc/network/interfaces', unixData, 'utf8', function (err) {
                 if (err){
-                    console.log("Error writing to /etc/network/interfaces:", err)
+                    console.error("Error writing to /etc/network/interfaces:", err)
                 }
             })
         })
@@ -445,7 +446,7 @@ function eth_restore_default(){
         //restart network service 
         exec('systemctl restart networking.service', (error, stdout, stderr) => {
             if (error) {
-                // console.log(`error: ${error.message}`)
+                console.error(`error: ${error.message}`)
             }
             if (stderr) {
                 // console.log(`stderr: ${stderr}`)

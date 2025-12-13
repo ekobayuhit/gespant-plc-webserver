@@ -114,14 +114,17 @@ setInterval(() => {
   // console.log("Reset pin = " + GPIOController.chk_resetCfg())
   if((GPIOController.chk_resetCfg() == true) && (counter_rst < 5) && (!flag_reset_network)){
     counter_rst = counter_rst + 1 
+    GPIOController.led_info("reset_network");
     if(counter_rst >= hold_reset_btn_second){//if holding rstcfg button for n seconds
       // console.log("Reset network to default")
       NetworkController.eth_restore_default()
       counter_rst = 0
       flag_reset_network = true
+      GPIOController.led_info("off");
     }
   }else if((GPIOController.chk_resetCfg() == false) && (!flag_reset_network)){
     counter_rst = 0
+    GPIOController.led_info("off");
   }else if(flag_reset_network){
     counter_wait = counter_wait + 1
     if(counter_wait >= wait_before_next_reset){

@@ -15,7 +15,13 @@ var EN_USB_ETH3 = 3         //GPIO3 enable signal for eth3
 var EN_USB_RIO_CAN = 6      //GPIO6 enable signal for RIO-CAN
 var EN_USB_RS485_EXT = 7    //GPIO6 enable signal for External RS485
 var EN_USB_HOST = 10        //GPIO10 enable signal for USB Host
-// var LedSys = 24 //GPIO24
+
+//LED Indicator
+var Led23 = 23 //GPIO23 indicator for plc error
+// var LedSys = 24 //GPIO24 indicator for plc program running but current uses in codesys event program
+
+var ledInfoTimer = null;
+var ledInfoState = false;
 
 /* Move init output pin to config.txt */
 /**
@@ -35,6 +41,7 @@ function init_gpio() {
     gpiox.init_gpio(EN_USB_ETH3, gpiox.GPIO_MODE_OUTPUT, 1);
     gpiox.init_gpio(EN_USB_HOST, gpiox.GPIO_MODE_OUTPUT, 1);
     gpiox.init_gpio(EN_USB_RIO_CAN, gpiox.GPIO_MODE_OUTPUT, 1);
+    gpiox.init_gpio(Led23, gpiox.GPIO_MODE_OUTPUT, 1);
     // gpiox.init_gpio(LedSys, gpiox.GPIO_MODE_OUTPUT, 0);
 }
 
@@ -58,9 +65,44 @@ function chk_act_plcprg(){
     return gpiox.get_gpio(MODE_PRG)
 }
 
+function led_info(mode) {
+    // Clear any existing blinking timer
+    if (ledInfoTimer) {
+        clearInterval(ledInfoTimer);
+        ledInfoTimer = null;
+    }
+
+    if (mode === "on") {
+        wrGPIO(Led23, 0);
+    } else if (mode === "off") {
+        wrGPIO(Led23, 1);
+    } else if (mode === "normal") {
+        // Slow blink: 1s ON / 1s OFF
+        ledInfoTimer = setInterval(() => {
+            ledInfoState = !ledInfoState;
+            wrGPIO(Led23, ledInfoState ? 0 : 1);
+        }, 1000);
+    } else if (mode === "reset_network") {
+        // Slow blink: 100ms ON / OFF
+        ledInfoTimer = setInterval(() => {
+            ledInfoState = !ledInfoState;
+            wrGPIO(Led23, ledInfoState ? 0 : 1);
+        }, 100);
+    } else if (mode === "error") {
+        // Fast blink: 200ms ON / 200ms OFF
+        ledInfoTimer = setInterval(() => {
+            ledInfoState = !ledInfoState;
+            wrGPIO(Led23, ledInfoState ? 0 : 1);
+        }, 200);
+    } else {
+        console.error("LedInfo: unknown mode", mode);
+    }
+}
+
 module.exports = {
     init_gpio,
     chk_init_shutdown,
     chk_resetCfg,
     chk_act_plcprg,
+    led_info
 }

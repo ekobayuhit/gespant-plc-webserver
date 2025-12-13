@@ -60,7 +60,7 @@ gpio=9=ip,pu
 # Set MODE Pin as INPUT (Start/Stop PLC Program)
 gpio=8=ip,pu
 # Set Led_Error to be output
-gpio=23=op,dh
+gpio=23=op,dl
 # Set Led_Run to be output
 gpio=24=op,dh
 # Set Enable Pin for Ext.RS485
