@@ -3,5 +3,5 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 module.exports = {
-  PORT: process.env.PORT || 80,
+  PORT: process.env.PORT || 5000,
 };
