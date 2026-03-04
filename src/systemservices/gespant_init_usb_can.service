@@ -6,7 +6,7 @@ Before=network.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /home/Gespant/gespant-plc-webserver/src/systemservices/init_usb_can.sh
+ExecStart=/bin/bash /home/gespant/gespant-plc-webserver/src/systemservices/init_usb_can.sh
 RemainAfterExit=yes
 
 [Install]

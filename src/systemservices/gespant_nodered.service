@@ -4,7 +4,7 @@ Wants=network.target
 
 [Service]
 User=root
-WorkingDirectory=/home/Gespant
+WorkingDirectory=/home/gespant
 ExecStart=/usr/bin/sudo /usr/bin/node-red-pi
 # Tag things in the log
 SyslogIdentifier=Gespant-NodeRED

@@ -4,8 +4,8 @@ Wants=network.target
 
 [Service]
 User=root
-WorkingDirectory=/home/Gespant
-ExecStart=/usr/bin/node /home/Gespant/gespant-plc-webserver/src/index.js
+WorkingDirectory=/home/gespant
+ExecStart=/usr/bin/node /home/gespant/gespant-plc-webserver/src/index.js
 # Tag things in the log
 SyslogIdentifier=GespantPLC-WebServer
 Restart=on-failure

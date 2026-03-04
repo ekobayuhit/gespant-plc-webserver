@@ -12,8 +12,8 @@ const parentdir = path.resolve(__dirname, "../"); // go up from src/
 const gespantconf = parentdir + '/config/plc_conf/plc_conf.json'
 const webserverconf = parentdir + '/config/plc_conf/webserver_conf.json'
 
-const dir_latest_webserver = '/home/Gespant/latest_folkswebserver/'
-const dir_backup_webserver = '/home/Gespant/old_folkswebserver/'
+const dir_latest_webserver = '/home/gespant/latest_folkswebserver/'
+const dir_backup_webserver = '/home/gespant/old_folkswebserver/'
 
 const { version } = require('../../package.json');
 const gespant_webserver_version = `v${version}`;
